@@ -36,9 +36,12 @@ module awg_async_fifo #(
   (* ram_style = "block" *) reg [WIDTH-1:0] mem [0:(1<<AW)-1];
 
   reg [AW:0] wbin  = {(AW+1){1'b0}};
-  reg [AW:0] wgray = {(AW+1){1'b0}};
+  // DONT_TOUCH: keep the gray pointers as their own registers. Synthesis would otherwise merge
+  // the MSB (equal to the binary MSB) into wbin/rbin, and the max-delay constraints in
+  // ddr4_pl.xdc, which name these registers, would miss that bit.
+  (* DONT_TOUCH = "TRUE" *) reg [AW:0] wgray = {(AW+1){1'b0}};
   reg [AW:0] rbin  = {(AW+1){1'b0}};
-  reg [AW:0] rgray = {(AW+1){1'b0}};
+  (* DONT_TOUCH = "TRUE" *) reg [AW:0] rgray = {(AW+1){1'b0}};
 
   (* ASYNC_REG = "TRUE" *) reg [AW:0] rgray_w1 = {(AW+1){1'b0}};
   (* ASYNC_REG = "TRUE" *) reg [AW:0] rgray_w2 = {(AW+1){1'b0}};
@@ -82,32 +85,45 @@ module awg_async_fifo #(
   // ---------------------------------------------------------------- read side
   wire [AW:0] rbin_next = rbin + 1'b1;
   wire        rd_empty  = (rgray == wgray_r2);
-  wire        rd_fetch  = !rd_empty && (!rd_valid || rd_take);
+  // Two read stages: the memory output register (ram_data) and rd_data. The extra stage keeps
+  // the memory read off the reader's logic paths at 307.2 MHz; it adds one cycle of latency.
+  reg [WIDTH-1:0] ram_data  = {WIDTH{1'b0}};
+  reg             ram_valid = 1'b0;
+  wire        out_load  = ram_valid && (!rd_valid || rd_take);
+  wire        rd_fetch  = !rd_empty && (!ram_valid || out_load);
 
   always @(posedge rd_clk) begin
     if (rd_fetch)
-      rd_data <= mem[rbin[AW-1:0]];
+      ram_data <= mem[rbin[AW-1:0]];
+    if (out_load)
+      rd_data <= ram_data;
 
     if (rd_rst) begin
-      rbin     <= {(AW+1){1'b0}};
-      rgray    <= {(AW+1){1'b0}};
-      rd_valid <= 1'b0;
-      wgray_r1 <= {(AW+1){1'b0}};
-      wgray_r2 <= {(AW+1){1'b0}};
+      rbin      <= {(AW+1){1'b0}};
+      rgray     <= {(AW+1){1'b0}};
+      ram_valid <= 1'b0;
+      rd_valid  <= 1'b0;
+      wgray_r1  <= {(AW+1){1'b0}};
+      wgray_r2  <= {(AW+1){1'b0}};
     end else begin
       wgray_r1 <= wgray;
       wgray_r2 <= wgray_r1;
       if (rd_fetch) begin
-        rbin     <= rbin_next;
-        rgray    <= rbin_next ^ (rbin_next >> 1);
-        rd_valid <= 1'b1;
-      end else if (rd_take) begin
-        rd_valid <= 1'b0;
+        rbin  <= rbin_next;
+        rgray <= rbin_next ^ (rbin_next >> 1);
       end
+      if (rd_fetch)
+        ram_valid <= 1'b1;
+      else if (out_load)
+        ram_valid <= 1'b0;
+      if (out_load)
+        rd_valid <= 1'b1;
+      else if (rd_take)
+        rd_valid <= 1'b0;
     end
   end
 
-  assign rd_fill = (gray2bin(wgray_r2) - rbin) + {{AW{1'b0}}, rd_valid};
+  assign rd_fill = (gray2bin(wgray_r2) - rbin) + {{AW{1'b0}}, ram_valid} + {{AW{1'b0}}, rd_valid};
 
   // ---------------------------------------------------------------- simulation checks
   // synthesis translate_off

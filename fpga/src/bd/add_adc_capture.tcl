@@ -137,8 +137,9 @@ proc add_adc_capture {} {
   # ------------------------------------------------------------------ processor access to the memory
   set ic [get_bd_cells internalRAM_interconnect]
   set index [get_property CONFIG.NUM_MI $ic]
-  set_property CONFIG.NUM_MI [expr {$index + 1}] $ic
   set port [format "M%02d" $index]
+  # register slice like M00/M01: separates the width converter from the BRAM controller
+  set_property -dict [list CONFIG.NUM_MI [expr {$index + 1}] CONFIG.${port}_HAS_REGSLICE {3}] $ic
   connect_bd_intf_net [get_bd_intf_pins internalRAM_interconnect/${port}_AXI] [get_bd_intf_pins adc_bram_ctrl/S_AXI]
   connect_bd_net $clk_word [get_bd_pins internalRAM_interconnect/${port}_ACLK]
   connect_bd_net $aresetn  [get_bd_pins internalRAM_interconnect/${port}_ARESETN]
