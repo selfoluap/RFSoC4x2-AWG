@@ -150,8 +150,8 @@ def test_spectrum_averaging_keeps_levels_and_smooths_noise():
 
 
 def test_spectrum_shows_aliasing_of_tones_above_nyquist():
-    freqs, level = ac.spectrum(tone(3.0e9, 16384))
-    assert freqs[int(np.argmax(level))] == pytest.approx(FS - 3.0e9, abs=FS / 65536)
+    freqs, level = ac.spectrum(tone(1.5e9, 16384))
+    assert freqs[int(np.argmax(level))] == pytest.approx(FS - 1.5e9, abs=FS / 65536)
 
 
 def test_spectrum_rejects_bad_input():
