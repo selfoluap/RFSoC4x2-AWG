@@ -15,7 +15,7 @@ from analog_trigger_model import AnalogTriggerModel, word_from_samples  # noqa: 
 from firmware import adc_capture as ac  # noqa: E402
 from firmware import analog_trigger as at  # noqa: E402
 
-FS = 4.9152e9
+FS = at.ADC_SAMPLE_RATE
 
 
 class Rig:
@@ -103,7 +103,7 @@ def test_configure_writes_thresholds_before_enabling_and_reports_status():
     assert status["events"] >= 4 and 8500 < status["peak"] <= 9000
     assert status["peak_dbfs"] == pytest.approx(20 * np.log10(9000 / 32768), abs=0.5)
     info = trigger.info()
-    assert info["enabled"] and info["adc"] == "A" and info["release_s"] == pytest.approx(26.04e-9, rel=1e-3)
+    assert info["enabled"] and info["adc"] == "A" and info["release_s"] == pytest.approx(8 * 16 / FS, rel=1e-3)
     trigger.disable()
     trigger.clear()
     rig.advance(1000)

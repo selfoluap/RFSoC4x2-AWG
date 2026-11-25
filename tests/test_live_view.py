@@ -14,14 +14,14 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from backend.services.live import LiveView, run_live_session  # noqa: E402
 
-FS = 4.9152e9
+from firmware.adc_capture import ADC_SAMPLE_RATE as FS  # noqa: E402
 
 
 class FakeAdc:
     """Each input carries a different tone; counts captures."""
 
     def __init__(self, noise=20.0):
-        self.tones = {"A": (400e6, 8000), "B": (900e6, 2000), "C": (1500e6, 30000), "D": (100e6, 500)}
+        self.tones = {"A": (400e6, 8000), "B": (900e6, 2000), "C": (1000e6, 30000), "D": (100e6, 500)}
         self.noise = noise
         self.calls = []
         self.rng = np.random.default_rng(0)
@@ -77,7 +77,7 @@ def test_switching_input_restarts_the_average_and_shows_the_other_signal():
     view.update(adc="c")
     frame = view.frame()
     assert frame["adc"] == "C" and frame["averaged"] == 1
-    assert frame["peak_hz"] == pytest.approx(1500e6, abs=FS / 4096)
+    assert frame["peak_hz"] == pytest.approx(1000e6, abs=FS / 4096)
     assert not frame["clipping"]                                  # 30000 is below full scale
 
 
@@ -110,12 +110,12 @@ def test_max_hold_keeps_a_burst_that_the_average_forgets():
     view = LiveView(adc)
     view.update(max_hold=True, averaging=2)
     view.frame()
-    adc.burst = (2000e6, 5000)
+    adc.burst = (1100e6, 5000)
     view.frame()
     for _ in range(12):
         frame = view.frame()
     freqs = frame_freqs(frame)
-    at_burst = int(np.argmin(np.abs(freqs - 2000e6)))
+    at_burst = int(np.argmin(np.abs(freqs - 1100e6)))
     window = slice(at_burst - 2, at_burst + 3)
     assert max(frame["max_hold_db"][window]) > -20
     assert max(frame["spectrum_db"][window]) < -50
