@@ -21,23 +21,24 @@ proc add_adc_capture {} {
   current_bd_instance /
 
   set rfdc      [get_bd_cells usp_rf_data_converter_1]
-  set clk_fast  [get_bd_pins clocktree/clkRF]
   set clk_word  [get_bd_pins clocktree/clkRFdiv2]
   set aresetn   [get_bd_pins clocktree/egress_aresetn]
 
   # ------------------------------------------------------------------ ADC tiles 0 and 2
+  # Decimation by 2: 2457.6 MS/s, 8 samples per word at 307.2 MHz. The RFDC does not accept
+  # 8 samples at 614.4 MHz for 4915.2 MS/s (fabric clock limit about 546 MHz).
   set adc_cfg [list \
     CONFIG.ADC0_Sampling_Rate {4.9152} CONFIG.ADC0_Refclk_Freq {491.520} \
-    CONFIG.ADC0_PLL_Enable {true}      CONFIG.ADC0_Outclk_Freq {614.400} \
+    CONFIG.ADC0_PLL_Enable {true}      CONFIG.ADC0_Outclk_Freq {307.200} \
     CONFIG.ADC2_Sampling_Rate {4.9152} CONFIG.ADC2_Refclk_Freq {491.520} \
-    CONFIG.ADC2_PLL_Enable {true}      CONFIG.ADC2_Outclk_Freq {614.400} \
+    CONFIG.ADC2_PLL_Enable {true}      CONFIG.ADC2_Outclk_Freq {307.200} \
   ]
   foreach slice {00 02 20 22} {
     lappend adc_cfg \
       CONFIG.ADC_Slice${slice}_Enable {true} \
       CONFIG.ADC_Data_Type${slice} {0} \
       CONFIG.ADC_Data_Width${slice} {8} \
-      CONFIG.ADC_Decimation_Mode${slice} {1} \
+      CONFIG.ADC_Decimation_Mode${slice} {2} \
       CONFIG.ADC_Mixer_Type${slice} {1} \
       CONFIG.ADC_Coarse_Mixer_Freq${slice} {3} \
       CONFIG.ADC_Mixer_Mode${slice} {2}
@@ -48,7 +49,7 @@ proc add_adc_capture {} {
     set port [create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 adc${tile}_clk]
     set_property CONFIG.FREQ_HZ {491520000} $port
     connect_bd_intf_net $port [get_bd_intf_pins usp_rf_data_converter_1/adc${tile}_clk]
-    connect_bd_net $clk_fast [get_bd_pins usp_rf_data_converter_1/m${tile}_axis_aclk]
+    connect_bd_net $clk_word [get_bd_pins usp_rf_data_converter_1/m${tile}_axis_aclk]
     connect_bd_net $aresetn  [get_bd_pins usp_rf_data_converter_1/m${tile}_axis_aresetn]
   }
   foreach vin {vin0_01 vin0_23 vin2_01 vin2_23} {
@@ -82,16 +83,10 @@ proc add_adc_capture {} {
   foreach slice {00 02 20 22} {
     set dwc [create_bd_cell -type ip -vlnv xilinx.com:ip:axis_dwidth_converter:1.1 adc_dwc_$input]
     set_property -dict [list CONFIG.S_TDATA_NUM_BYTES {16} CONFIG.M_TDATA_NUM_BYTES {32}] $dwc
-    set cc [create_bd_cell -type ip -vlnv xilinx.com:ip:axis_clock_converter:1.1 adc_cc_$input]
-    set_property -dict [list CONFIG.IS_ACLK_ASYNC {1} CONFIG.TDATA_NUM_BYTES {32}] $cc
-
     connect_bd_intf_net [get_bd_intf_pins usp_rf_data_converter_1/m${slice}_axis] [get_bd_intf_pins adc_dwc_$input/S_AXIS]
-    connect_bd_intf_net [get_bd_intf_pins adc_dwc_$input/M_AXIS] [get_bd_intf_pins adc_cc_$input/S_AXIS]
-    connect_bd_intf_net [get_bd_intf_pins adc_cc_$input/M_AXIS]  [get_bd_intf_pins adc_capture_0/s${input}_axis]
-    connect_bd_net $clk_fast [get_bd_pins adc_dwc_$input/aclk] [get_bd_pins adc_cc_$input/s_axis_aclk]
-    connect_bd_net $clk_word [get_bd_pins adc_cc_$input/m_axis_aclk]
-    connect_bd_net $aresetn  [get_bd_pins adc_dwc_$input/aresetn] \
-      [get_bd_pins adc_cc_$input/s_axis_aresetn] [get_bd_pins adc_cc_$input/m_axis_aresetn]
+    connect_bd_intf_net [get_bd_intf_pins adc_dwc_$input/M_AXIS] [get_bd_intf_pins adc_capture_0/s${input}_axis]
+    connect_bd_net $clk_word [get_bd_pins adc_dwc_$input/aclk]
+    connect_bd_net $aresetn  [get_bd_pins adc_dwc_$input/aresetn]
     incr input
   }
 

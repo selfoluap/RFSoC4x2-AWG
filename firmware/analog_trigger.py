@@ -17,9 +17,9 @@ from __future__ import annotations
 
 import math
 
-ADC_SAMPLE_RATE = 4.9152e9
+ADC_SAMPLE_RATE = 2.4576e9   # decimation by 2 in the RFDC
 SAMPLES_PER_WORD = 16
-WORD_SECONDS = SAMPLES_PER_WORD / ADC_SAMPLE_RATE      # 3.26 ns: time resolution of the detector
+WORD_SECONDS = SAMPLES_PER_WORD / ADC_SAMPLE_RATE      # 6.51 ns: time resolution of the detector
 ADC_INPUTS = {"D": 0, "C": 1, "B": 2, "A": 3}          # as in adc_capture.py
 MODES = {"envelope": 0, "rising": 1, "falling": 2}
 
@@ -57,7 +57,7 @@ class AnalogTrigger:
         ``off_threshold``: level below which the signal counts as gone. Default: half the
         threshold in envelope mode, the threshold itself otherwise.
         ``release_s``: how long the signal must stay gone before the trigger re-arms, in steps
-        of 3.26 ns up to 213 us. Use at least one carrier period in envelope mode (default
+        of 6.51 ns up to 213 us. Use at least one carrier period in envelope mode (default
         26 ns, enough for carriers above about 40 MHz); default 0 in the level modes.
         """
         index = ADC_INPUTS[adc.upper()] if isinstance(adc, str) else int(adc)

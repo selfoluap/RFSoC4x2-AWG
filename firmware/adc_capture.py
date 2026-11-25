@@ -16,7 +16,7 @@ import time
 
 import numpy as np
 
-ADC_SAMPLE_RATE = 4.9152e9
+ADC_SAMPLE_RATE = 2.4576e9   # decimation by 2 in the RFDC
 SAMPLES_PER_WORD = 16            # one 256-bit capture word
 FULL_SCALE = 32768.0             # ADC samples are 14 bit, MSB-aligned in int16
 
@@ -71,7 +71,7 @@ class AdcCapture:
         ``trigger``: "software" (call ``trigger()``), "external" (PMOD0 pin 0), "dac0" or "dac2"
         (start of that DAC's sequence playback), or "analog" (the analog trigger, see
         analog_trigger.py). ``trigger()`` works in every mode.
-        ``delay_s``: time to skip between the trigger and the first sample, in steps of 3.26 ns.
+        ``delay_s``: time to skip between the trigger and the first sample, in steps of 6.51 ns.
         """
         index = ADC_INPUTS[adc.upper()] if isinstance(adc, str) else int(adc)
         if not 0 <= index <= 3:
