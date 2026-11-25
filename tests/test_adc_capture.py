@@ -124,12 +124,12 @@ def tone(freq, amplitude, n=65536):
 
 
 def test_spectrum_reports_tone_frequency_and_level_in_dbfs():
-    freq = 5461 * FS / 65536                                      # ~409.6 MHz, on a bin
+    freq = 5461 * FS / 65536                                      # ~204.8 MHz, on a bin
     freqs, level = ac.spectrum(tone(freq, 16384))
     peak = int(np.argmax(level))
     assert freqs[peak] == pytest.approx(freq)
     assert level[peak] == pytest.approx(-6.02, abs=0.05)          # half of full scale
-    assert freqs[-1] == pytest.approx(2457.6e6)
+    assert freqs[-1] == pytest.approx(FS / 2)
     assert np.median(level) < -100                                # quantisation floor only
 
 
