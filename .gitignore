@@ -36,3 +36,4 @@ __pycache__/
 
 # generated gRPC stubs (scripts/gen_protos.sh)
 device_server/gen/
+hdl/sim_serrodyne/

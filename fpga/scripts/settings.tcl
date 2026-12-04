@@ -51,6 +51,11 @@ set ::cfg(adc_rtl_files) [list \
 set ::cfg(adc_xdc_file) [file join $::cfg(repo_root) src constraints adc_capture.xdc]
 set ::cfg(adc_bd_tcl_file) [file join $::cfg(repo_root) src bd add_adc_capture.tcl]
 set ::cfg(ddr4_bd_tcl_file) [file join $::cfg(repo_root) src bd add_ddr4_player.tcl]
+# Optional serrodyne ramp generator: build with RFSOC_AWG_SRDG=1 (needs RFSOC_AWG_SEQ=1).
+# Off by default. See SERRODYNE_GENERATOR.md.
+set ::cfg(enable_srdg) [expr {[info exists ::env(RFSOC_AWG_SRDG)] && $::env(RFSOC_AWG_SRDG) eq "1"}]
+set ::cfg(srdg_rtl_files) [list [file join $::cfg(repo_root) src rtl SerrodyneGen.v]]
+set ::cfg(srdg_bd_tcl_file) [file join $::cfg(repo_root) src bd add_serrodyne.tcl]
 
 proc require_vivado_version {} {
     set actual [version -short]

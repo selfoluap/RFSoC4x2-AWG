@@ -22,6 +22,16 @@ proc create_project_from_sources {} {
     if {$::cfg(enable_adc) && !$::cfg(enable_seq)} {
         error "RFSOC_AWG_ADC=1 needs RFSOC_AWG_SEQ=1 (the capture can be triggered by playback start)"
     }
+    if {$::cfg(enable_srdg) && !$::cfg(enable_seq)} {
+        error "RFSOC_AWG_SRDG=1 needs RFSOC_AWG_SEQ=1 (the generator sits behind the sequencer)"
+    }
+    if {$::cfg(enable_srdg)} {
+        foreach rtl_file $::cfg(srdg_rtl_files) {
+            require_file "serrodyne generator RTL source" $rtl_file
+        }
+        require_file "serrodyne generator block design Tcl" $::cfg(srdg_bd_tcl_file)
+        add_files -fileset sources_1 $::cfg(srdg_rtl_files)
+    }
     if {$::cfg(enable_adc)} {
         foreach rtl_file $::cfg(adc_rtl_files) {
             require_file "ADC capture RTL source" $rtl_file
@@ -73,6 +83,10 @@ proc create_project_from_sources {} {
     if {$::cfg(enable_ddr4)} {
         source $::cfg(ddr4_bd_tcl_file)
         add_ddr4_player
+    }
+    if {$::cfg(enable_srdg)} {
+        source $::cfg(srdg_bd_tcl_file)
+        add_serrodyne                           ;# last: it re-routes the player outputs
     }
     if {$::cfg(enable_seq) || $::cfg(enable_ddr4)} {
         validate_bd_design

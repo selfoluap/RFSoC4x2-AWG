@@ -164,6 +164,11 @@ class OverlayController(Overlay):
 
         self.ddr4 = _attach_ddr4_players(self)
 
+        # Serrodyne ramp generators; empty unless the bitstream was built with them.
+        from .serrodyne import attach as _attach_serrodyne
+
+        self.serrodyne = _attach_serrodyne(self)
+
     def attach_ddr4(self, split=(0.5, 0.5)):
         """Re-divide the PL DDR4 between DAC0 and DAC2, e.g. ``(1.0, 0.0)`` for full rate."""
         from .ddr4_player import attach as _attach_ddr4_players
