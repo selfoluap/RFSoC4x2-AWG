@@ -52,40 +52,30 @@ module AnalogTrigger (
   // ------------------------------------------------------------ stage 1: per-sample compare
   reg         on_r = 1'b0, off_r = 1'b0, v1_r = 1'b0;
   reg [14:0]  pk4 [0:3];                 // largest |sample| of each group of four
-  reg [15:0]  hit_on, hit_off;
-  reg [14:0]  mag [0:15];
-  reg signed [15:0] s;
-  reg [14:0]  m;
-  integer i, g;
-
+  // Per-sample magnitude and compares as plain wires. (Was an always @(*) block writing shared
+  // temporaries, which simulators may schedule differently: xsim gave different results with
+  // and without -debug.)
+  wire [14:0] mag     [0:15];
+  wire [15:0] hit_on, hit_off;
   function [14:0] max2;
     input [14:0] a, b;
     begin max2 = (a > b) ? a : b; end
   endfunction
-
-  always @(*) begin
-    for (i = 0; i < 16; i = i + 1) begin
-      s = d_r[16*i +: 16];
+  genvar gi;
+  generate
+    for (gi = 0; gi < 16; gi = gi + 1) begin : g_cmp
+      wire signed [15:0] sv = d_r[16*gi +: 16];
       // |s| saturated to 15 bits (-32768 becomes 32767)
-      m = s[15] ? ((s == -16'sd32768) ? 15'h7FFF : (~s[14:0] + 15'd1)) : s[14:0];
-      mag[i] = m;
-      case (mode)
-        2'd0: begin
-          hit_on[i]  = ({1'b0, m} >= thr_on);
-          hit_off[i] = ({1'b0, m} >= thr_off);
-        end
-        2'd1: begin
-          hit_on[i]  = (s >= $signed(thr_on));
-          hit_off[i] = (s >= $signed(thr_off));
-        end
-        default: begin
-          hit_on[i]  = (s <= $signed(thr_on));
-          hit_off[i] = (s <= $signed(thr_off));
-        end
-      endcase
+      wire [14:0] mv = sv[15] ? ((sv == -16'sd32768) ? 15'h7FFF : (~sv[14:0] + 15'd1)) : sv[14:0];
+      assign mag[gi]     = mv;
+      assign hit_on[gi]  = (mode == 2'd0) ? ({1'b0, mv} >= thr_on)
+                         : (mode == 2'd1) ? (sv >= $signed(thr_on))
+                         :                  (sv <= $signed(thr_on));
+      assign hit_off[gi] = (mode == 2'd0) ? ({1'b0, mv} >= thr_off)
+                         : (mode == 2'd1) ? (sv >= $signed(thr_off))
+                         :                  (sv <= $signed(thr_off));
     end
-  end
-
+  endgenerate
   // ------------------------------------------------------------ stage 2: state
   reg [15:0] rel_cnt = 16'd0;
   reg [15:0] events  = 16'd0;
@@ -107,8 +97,11 @@ module AnalogTrigger (
     on_r  <= |hit_on;
     off_r <= |hit_off;
     v1_r  <= v_r;
-    for (g = 0; g < 4; g = g + 1)
-      pk4[g] <= max2(max2(mag[4*g], mag[4*g+1]), max2(mag[4*g+2], mag[4*g+3]));
+    // unrolled: xsim with -debug off left pk4 at x when this was a for loop
+    pk4[0] <= max2(max2(mag[0],  mag[1]),  max2(mag[2],  mag[3]));
+    pk4[1] <= max2(max2(mag[4],  mag[5]),  max2(mag[6],  mag[7]));
+    pk4[2] <= max2(max2(mag[8],  mag[9]),  max2(mag[10], mag[11]));
+    pk4[3] <= max2(max2(mag[12], mag[13]), max2(mag[14], mag[15]));
 
     pk_word <= max2(max2(pk4[0], pk4[1]), max2(pk4[2], pk4[3]));
     v2_r    <= v1_r;

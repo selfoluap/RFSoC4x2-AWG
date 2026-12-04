@@ -6,8 +6,8 @@ This folder contains a self-contained Vivado Tcl build flow for recreating the p
 
 - Board: RFSoC4x2 / ZCU208
 - Vivado: 2024.1
-- Part: `xczu48dr-fsvg1517-2-e`
-- Board part: `xilinx.com:zcu208:part0:2.0`
+- Part: `xczu48dr-ffvg1517-2-e`
+- Board part: `realdigital.org:rfsoc4x2:part0:1.0`
 
 Other Vivado versions may require IP upgrades and may not reproduce the same implementation result.
 

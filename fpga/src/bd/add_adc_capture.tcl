@@ -13,8 +13,8 @@
 # project's DAC settings: check them in the IP dialog on the first run.
 #
 # Data path per ADC:
-#   RFDC mXX_axis (8 samples, 614.4 MHz) -> width 128 -> 256 -> clock 614.4 -> 307.2 MHz
-#   -> ADCCapture input N -> capture memory (16384 words of 16 samples, 16 UltraRAM)
+#   RFDC mXX_axis (8 samples, 307.2 MHz, decimation 2) -> ADCCapture input N
+#   -> 2 beats packed per word from the trigger on -> capture memory (16384 words of 16 samples)
 # -------------------------------------------------------------------------------------------------
 
 proc add_adc_capture {} {
@@ -79,14 +79,11 @@ proc add_adc_capture {} {
   connect_bd_net $aresetn  [get_bd_pins adc_capture_0/axis_aresetn] [get_bd_pins adc_bram_ctrl/s_axi_aresetn]
 
   # ------------------------------------------------------------------ four ADC streams
+  # 8 samples per beat go straight into ADCCapture, which packs two beats per memory word
+  # starting at the trigger (an external width converter made the start move by 8 samples).
   set input 0
   foreach slice {00 02 20 22} {
-    set dwc [create_bd_cell -type ip -vlnv xilinx.com:ip:axis_dwidth_converter:1.1 adc_dwc_$input]
-    set_property -dict [list CONFIG.S_TDATA_NUM_BYTES {16} CONFIG.M_TDATA_NUM_BYTES {32}] $dwc
-    connect_bd_intf_net [get_bd_intf_pins usp_rf_data_converter_1/m${slice}_axis] [get_bd_intf_pins adc_dwc_$input/S_AXIS]
-    connect_bd_intf_net [get_bd_intf_pins adc_dwc_$input/M_AXIS] [get_bd_intf_pins adc_capture_0/s${input}_axis]
-    connect_bd_net $clk_word [get_bd_pins adc_dwc_$input/aclk]
-    connect_bd_net $aresetn  [get_bd_pins adc_dwc_$input/aresetn]
+    connect_bd_intf_net [get_bd_intf_pins usp_rf_data_converter_1/m${slice}_axis] [get_bd_intf_pins adc_capture_0/s${input}_axis]
     incr input
   }
 

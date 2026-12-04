@@ -78,6 +78,9 @@ module tb_AnalogTrigger;
     // disabled: nothing fires, but the peak is measured
     ctrl = (2 << 1);          thr = (32'd1500 << 16) | 32'd3000;   release_words = 32'd4;
     repeat (4) @(posedge clk);
+    // clear after selecting the input, as the driver does: the peak is not reset by aresetn and
+    // has seen the full-scale inputs 0, 1, 3 while input 0 was selected
+    ctrl[5] = 1'b1; repeat (6) @(posedge clk); ctrl[5] = 1'b0; repeat (6) @(posedge clk);
     burst(8000, 20, 20);
     if (rises != 0 || status[31:16] != 0) begin errors = errors + 1; $display("ERROR: fired while disabled"); end
     if (status[15:1] != 15'd8000) begin errors = errors + 1; $display("ERROR: peak %0d, expected 8000", status[15:1]); end

@@ -6,8 +6,11 @@
 //   iverilog -g2012 -o tb_adc hdl/tb_ADCCapture.v fpga/src/rtl/ADCCapture.v \
 //            fpga/src/rtl/AnalogTrigger.v && vvp tb_adc
 //
-// Stream s carries the word {s, n} for its n-th valid word, with random gaps. Every word written
-// to the memory port must come from the selected stream and continue the count without a skip.
+// Stream s carries the 128-bit beat {s, n} for its n-th valid beat, with random gaps (or none,
+// like the RFDC). Every word written to the memory port must hold two consecutive beats of the
+// selected stream, low half first, and continue the count without a skip.
+// Sample-exact start: with gap-free streams and a synchronous trigger (DAC0 start), the first
+// recorded beat must be the same number of beats after the trigger for every trigger phase.
 // The same scenarios run on the Python model in tests/test_adc_capture_model.py.
 // -------------------------------------------------------------------------------------------------
 `timescale 1ns / 1ps
@@ -23,22 +26,23 @@ module tb_ADCCapture;
   reg  [31:0]  dac0_status = 32'd0, dac2_status = 32'd0;
   wire [31:0]  status;
 
-  reg  [255:0] td [0:3];
+  reg  [127:0] td [0:3];
+  reg          gaps = 1'b1;
   reg          tv [0:3];
   reg  [31:0]  n  [0:3];
   integer s;
 
-  initial for (s = 0; s < 4; s = s + 1) begin td[s] = 256'd0; tv[s] = 1'b0; n[s] = 32'd0; end
+  initial for (s = 0; s < 4; s = s + 1) begin td[s] = 128'd0; tv[s] = 1'b0; n[s] = 32'd0; end
 
   always @(posedge clk)
     for (s = 0; s < 4; s = s + 1) begin
-      if ($urandom % 4 != 0) begin
+      if (!gaps || $urandom % 4 != 0) begin
         tv[s] <= 1'b1;
-        td[s] <= {216'd0, s[7:0], n[s]};
+        td[s] <= {88'd0, s[7:0], n[s]};
         n[s]  <= n[s] + 32'd1;
       end else begin
         tv[s] <= 1'b0;
-        td[s] <= {256{1'b1}};
+        td[s] <= {128{1'b1}};
       end
     end
 
@@ -61,6 +65,7 @@ module tb_ADCCapture;
 
   // ------------------------------------------------------------ memory port checker
   integer errors = 0;
+  integer last_offset = 0;
   integer written = 0;
   reg [31:0] first_n, prev_n;
   reg [7:0]  want_adc;
@@ -70,14 +75,17 @@ module tb_ADCCapture;
       if (we !== 32'hFFFFFFFF || addr !== written * 32) begin
         errors = errors + 1; $display("ERROR: bad write strobe or address %h at %0t", addr, $time);
       end
-      if (wdata[39:32] !== want_adc) begin
-        errors = errors + 1; $display("ERROR: word from stream %0d, expected %0d", wdata[39:32], want_adc);
+      if (wdata[39:32] !== want_adc || wdata[167:160] !== want_adc) begin
+        errors = errors + 1; $display("ERROR: word from stream %0d/%0d, expected %0d", wdata[39:32], wdata[167:160], want_adc);
+      end
+      if (wdata[159:128] !== wdata[31:0] + 1) begin
+        errors = errors + 1; $display("ERROR: halves %0d, %0d are not consecutive beats", wdata[31:0], wdata[159:128]);
       end
       if (written == 0) first_n = wdata[31:0];
       else if (wdata[31:0] !== prev_n + 1) begin
         errors = errors + 1; $display("ERROR: skipped from %0d to %0d", prev_n, wdata[31:0]);
       end
-      prev_n = wdata[31:0];
+      prev_n = wdata[159:128];
       written = written + 1;
     end
 
@@ -87,6 +95,7 @@ module tb_ADCCapture;
     input integer dly;
     input [2:0]   source;      // 0 software, 1 external, 2 DAC0 start
     reg [31:0]    n_at_trigger;
+    integer       phase;
     begin
       ctrl = 32'd0;
       repeat (6) @(posedge clk);
@@ -102,7 +111,7 @@ module tb_ADCCapture;
       case (source)
         3'd0: begin ctrl[1] = 1'b1; repeat (4) @(posedge clk); ctrl[1] = 1'b0; end
         3'd1: begin #4.3 ext_trigger = 1'b1; end
-        default: dac0_status = 32'd2;
+        default: begin @(posedge clk); n_at_trigger = n[adc]; dac0_status <= 32'd2; end
       endcase
       wait (status[2]);
       repeat (4) @(posedge clk);
@@ -110,9 +119,10 @@ module tb_ADCCapture;
       if (written != rows || status[30:16] != rows) begin
         errors = errors + 1; $display("ERROR: %0d words written, status says %0d, expected %0d", written, status[30:16], rows);
       end
-      if (first_n - n_at_trigger < dly || first_n - n_at_trigger > dly + 12) begin
-        errors = errors + 1; $display("ERROR: first word %0d words after the trigger, delay was %0d", first_n - n_at_trigger, dly);
+      if (first_n - n_at_trigger < 2 * dly || first_n - n_at_trigger > 2 * dly + 24) begin
+        errors = errors + 1; $display("ERROR: first beat %0d beats after the trigger, delay was %0d words", first_n - n_at_trigger, dly);
       end
+      last_offset = first_n - n_at_trigger;
       $display("  adc %0d, %0d words, delay %0d, source %0d: ok so far (%0d errors)", adc, rows, dly, source, errors);
     end
   endtask
@@ -127,6 +137,30 @@ module tb_ADCCapture;
     run(2'd3, 64, 0, 3'd1);
     run(2'd0, 64, 7, 3'd2);
     run(2'd1, 16384, 0, 3'd0);
+    // sample-exact start
+    gaps = 1'b0;
+    repeat (10) @(posedge clk);
+    begin : exact
+      integer k, ref_offset;
+      for (k = 0; k < 8; k = k + 1) begin
+        repeat (k) @(posedge clk);          // shift the trigger by k cycles
+        run(2'd2, 32, 0, 3'd2);
+        if (k == 0) ref_offset = last_offset;
+        else if (last_offset != ref_offset) begin
+          errors = errors + 1;
+          $display("ERROR: start moved: %0d beats after the trigger, first run %0d", last_offset, ref_offset);
+        end
+      end
+      $display("  sample-exact start: first beat %0d beats after the trigger in all 8 phases", ref_offset);
+      for (k = 0; k < 8; k = k + 1) begin
+        repeat (k) @(posedge clk);
+        run(2'd2, 32, 5, 3'd2);
+        if (last_offset != ref_offset + 10) begin
+          errors = errors + 1;
+          $display("ERROR: with delay 5 words: %0d beats, expected %0d", last_offset, ref_offset + 10);
+        end
+      end
+    end
     if (errors == 0) $display("PASS: capture tests, no errors");
     else $display("FAIL: %0d errors", errors);
     $finish;
