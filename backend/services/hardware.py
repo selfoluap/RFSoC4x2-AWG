@@ -14,7 +14,7 @@ class HardwareService:
     """What the web backend needs from the board.
 
     Everything goes through the process-wide device core (firmware/device.py), so the web
-    page, the gRPC device server and anything else in this process see one state.
+    backend and anything else in this process see one state.
     """
 
     def __init__(self, device: Optional[DeviceCore] = None):

@@ -8,12 +8,12 @@ for live frames and single captures.
 ## 1. Start the backend on the board (as root)
 
 ```
-ssh -t xilinx@pynq 'sudo bash -c "source /etc/profile.d/pynq_venv.sh && source /etc/profile.d/xrt_setup.sh && cd /home/xilinx/rfsoc-lab && RFSOC_BITFILE=/home/xilinx/awg-test/overlays_srdg/rfsocawg.bit RFSOC_BACKEND_HOST=0.0.0.0 exec python3 -m device_server"'
+ssh -t xilinx@pynq 'sudo bash -c "source /etc/profile.d/pynq_venv.sh && source /etc/profile.d/xrt_setup.sh && cd /home/xilinx/RFSoC4x2-AWG && RFSOC_BACKEND_HOST=0.0.0.0 exec python3 -m backend"'
 ```
 
-It loads the bitstream (a few seconds) and listens on port 8001. Without gRPC installed,
-`device_server` starts only the web backend, which is all the app needs. The backend has no
-login: anyone who can reach port 8001 can drive the outputs.
+It loads the bitstream in `overlays/` (a few seconds; `RFSOC_BITFILE=...` picks another one) and
+listens on port 8001. Or install it as a service: `sudo scripts/install_backend_service.sh`. The
+backend has no login: anyone who can reach port 8001 can drive the outputs.
 
 ## 2. Build and run the app (on a computer with a screen)
 

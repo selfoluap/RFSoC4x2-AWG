@@ -3,16 +3,14 @@
 How the parts of RFSoC4x2-AWG fit together, and every endpoint between them. State: December 2026.
 
 ```
- lab PC                                   RFSoC 4x2 board (PYNQ, one process: python -m device_server)
+ lab PC                                   RFSoC 4x2 board (PYNQ, one process: python -m backend)
  ┌──────────────────────┐   HTTP + WS    ┌────────────────────────────────────────────────────────────┐
  │ Desktop app (app/)   │ ─────────────► │ web backend  backend/backend.py   (FastAPI, port 8001)     │
  │ Rust, egui           │   port 8001    │   └ HardwareService  backend/services/hardware.py          │
  │ spectra, spectrogram │                │   └ LiveView         backend/services/live.py              │
  └──────────────────────┘                │                                                            │
- ┌──────────────────────┐   gRPC         │ gRPC server  device_server/  (port 50051, not yet run)     │
- │ experiment scripts   │ ─────────────► │                                                            │
- │ (h2pcontrol, Python) │   port 50051   │        both call ▼ (one lock, one state)                   │
- └──────────────────────┘                │ DeviceCore   firmware/device.py                            │
+                                         │        calls ▼ (one lock, one state)                       │
+                                         │ DeviceCore   firmware/device.py                            │
  ┌──────────────────────┐   TTL          │   └ drivers  firmware/sequencer.py, ddr4_player.py,        │
  │ timing master        │ ─────────────► │              serrodyne.py, adc_capture.py,                 │
  │ (PulseBlaster)       │   PMOD0 pin 0  │              analog_trigger.py, overlay_controller.py      │
@@ -28,9 +26,8 @@ How the parts of RFSoC4x2-AWG fit together, and every endpoint between them. Sta
 | --- | --- | --- |
 | FPGA | `fpga/src/rtl/`, built by `fpga/build_all.*` | Players that feed the two DACs, ADC capture, analog trigger. Optional parts are switched on at build time: `RFSOC_AWG_SEQ`, `RFSOC_AWG_DDR4`, `RFSOC_AWG_ADC`, `RFSOC_AWG_SRDG`. |
 | Drivers | `firmware/*.py` | One Python class per FPGA block, register-level. No pynq import at module level, so they are unit tested against Python models of the RTL. |
-| Device core | `firmware/device.py` | The one object that owns the hardware. Gives both outputs the same operations: load, arm, trigger, stop, status. Holds a lock, so the web API, gRPC and notebooks can share the board. Created once per process by `get_device()`; the bitstream is `$RFSOC_BITFILE` or the packaged one. |
-| Web backend | `backend/` | HTTP/WebSocket API for the desktop app. Thin: validates requests (pydantic), calls the device core or the ADC drivers, logs. No login, no CORS. |
-| gRPC server | `device_server/` | The same device core for experiment control systems. Started by `python -m device_server`, which also starts the web backend in the same process (or only the web backend if gRPC is not installed). |
+| Device core | `firmware/device.py` | The one object that owns the hardware. Gives both outputs the same operations: load, arm, trigger, stop, status. Holds a lock, so the web API, scripts and notebooks can share the board. Created once per process by `get_device()`; the bitstream is `$RFSOC_BITFILE` or the packaged one. |
+| Web backend | `backend/` | HTTP/WebSocket API for the desktop app, started by `python -m backend`. Thin: validates requests (pydantic), calls the device core or the ADC drivers, logs. No login, no CORS. |
 | Desktop app | `app/` | Native Rust app for the lab PC: Scope, Generator, Device, Logs views, Stop all always visible. Computes all spectra itself. |
 
 ### FPGA blocks and their drivers
@@ -40,9 +37,9 @@ How the parts of RFSoC4x2-AWG fit together, and every endpoint between them. Sta
 | `DACRAMstreamer.v` | `overlay_controller.DacPlayer` | Original on-chip loop player per DAC (bitstreams without the sequencer). |
 | `DACSeqStreamer.v` | `sequencer.py` | Sequence mode: equally long blocks, each repeated, end = stop / hold / loop; external or software trigger. Also used for loop mode when present. |
 | `DDR4Player.v`, `DDR4Streamer.v` | `ddr4_player.py` | Long waveforms from the PL DDR4: full rate (14/12/8-bit packed, one channel) or interpolated 2x-16x. |
-| `SerrodyneGen.v` | `serrodyne.py` | Ramp generator: up to 4 serrodyne lines, sweep (continuous or staircase), end mode. Computes the waveform in the FPGA. |
+| `SerrodyneGen.v` | `serrodyne.py` | Ramp generator: up to 4 serrodyne lines, sweep (continuous or staircase), end mode stop / hold / loop / repeat (hold the final frequencies, then sweep again). Computes the waveform in the FPGA. |
 | `DacSourceMux.v` | (in the drivers) | Chooses which player drives each DAC. |
-| `ADCCapture.v` | `adc_capture.py` | Records up to 262,144 samples (106.7 µs) of one ADC input; trigger: software, PMOD0 pin 0, DAC0/DAC2 start, analog; delay in 6.51 ns steps. |
+| `ADCCapture.v` | `adc_capture.py` | Records up to 262,144 samples (106.7 µs) of one ADC input, or 65,536 of all four inputs at once, sample-aligned; trigger: software, PMOD0 pin 0, DAC0/DAC2 start, analog; delay in 6.51 ns steps. |
 | `AnalogTrigger.v` | `analog_trigger.py` | Trigger on the ADC signal itself: envelope, rising or falling edge, threshold, release. |
 
 ### Channels and labels
@@ -79,14 +76,15 @@ All bodies are JSON unless noted. `{channel}` is `dac0` or `dac2`. Errors: 400 b
 | `POST /device/{channel}/stop` | - | status | Stops; what is loaded stays loaded. |
 
 Ramp settings: `{lines: [{freq_hz, share, amplitude?}] (1-4), period_samples, sweep_hz, sweep_s,
-step_s, amplitude, end: stop|hold|loop, run_in}`. `sweep_s` null = static pattern (needs
-`end: hold`); `step_s` null = continuous sweep, else staircase. See `firmware/serrodyne.py plan`.
+step_s, amplitude, end: stop|hold|loop|repeat, hold_s, run_in}`. `sweep_s` null = static pattern
+(needs `end: hold`); `step_s` null = continuous sweep, else staircase; `hold_s` only with
+`end: repeat`. See `firmware/serrodyne.py plan`.
 
 ### ADC
 
 | Method, path | Body | Reply | Notes |
 | --- | --- | --- | --- |
-| `POST /adc/capture` | `{adc: A-D, samples (>=16), trigger: software\|external\|dac0\|dac2\|analog, delay_s, timeout_s (<=30), auto, fire}` | raw little-endian int16; headers `X-Triggered` (1/0), `X-Sample-Rate` | One capture. `auto`: capture anyway after the timeout. `fire`: arm the capture, then software-trigger the armed output named by `trigger`, so the record starts with the playback. |
+| `POST /adc/capture` | `{adc: A-D or all, samples (>=16), trigger: software\|external\|dac0\|dac2\|analog, delay_s, timeout_s (<=30), auto, fire}` | raw little-endian int16; headers `X-Triggered` (1/0), `X-Sample-Rate` | One capture. `auto`: capture anyway after the timeout. `fire`: arm the capture, then software-trigger the armed output named by `trigger`, so the record starts with the playback. |
 | `GET /adc/trigger` | - | `{available, enabled, adc, mode, threshold, off_threshold, release_s, active, peak, peak_dbfs, events}` | Analog trigger settings and status. |
 | `POST /adc/trigger` | `{adc, mode: envelope\|rising\|falling, threshold, off_threshold?, release_ns?, enabled}` | as GET | |
 | `WS /adc/live` | see below | | Live view. |
@@ -106,21 +104,6 @@ The live view and `/adc/capture` share the one capture memory through a lock.
 | --- | --- | --- |
 | `GET /logs?after=N` | `{"records": [{seq, time, level, logger, message}]}` | The last 500 log records of the backend process with `seq > N`. `seq` restarts at 1 when the backend restarts. |
 
-## gRPC API (port 50051)
-
-Service `RfsocAwgService` in `device_server/protos/h2pcontrol/rfsocawg/v1/rfsoc_awg.proto`, served
-by `device_server/rpcs.py` (plain gRPC: `standalone.py`; h2pcontrol: `service.py`).
-
-| RPC | Does |
-| --- | --- |
-| `GetInfo`, `GetStatus` | as `/device/info`, `/device/status` |
-| `LoadLoop` | int16 bytes as a loop |
-| `LoadSequence` | int16 bytes + `block_samples` as sequence blocks |
-| `LoadWaveform` (client stream) | header (channel, `sample_bits` or `interpolation`), then chunks: long waveform into the DDR4, streamed without holding it all in memory |
-| `Arm`, `Trigger`, `Stop`, `StopAll` | as the web endpoints |
-
-Not over gRPC yet: ramp generator, ADC, clock, tile sync, logs. The gRPC layer has never run.
-
 ## Desktop app (`app/`)
 
 | File | Job |
@@ -135,7 +118,7 @@ Averaging over live frames and max hold are done in the app.
 
 | What | Command |
 | --- | --- |
-| Board, by hand | `sudo` + `source /etc/profile.d/pynq_venv.sh` + `RFSOC_BITFILE=... RFSOC_BACKEND_HOST=0.0.0.0 python3 -m device_server` |
+| Board, by hand | `sudo` + `source /etc/profile.d/pynq_venv.sh` + `RFSOC_BITFILE=... RFSOC_BACKEND_HOST=0.0.0.0 python3 -m backend` |
 | Board, as a service | `sudo scripts/install_backend_service.sh` (`deploy/systemd/rfsoc-backend.service`, backend on 0.0.0.0:8001) |
 | App | `cd app && cargo run --release -- http://<board>:8001` (Rust 1.95+) |
 | Tests | `python -m pytest tests` (drivers against RTL models, device core, API, live view); `cd app && cargo test` |
@@ -145,10 +128,10 @@ Environment: `RFSOC_BITFILE` (bitstream), `RFSOC_BACKEND_HOST` (default 127.0.0.
 
 ## Safety notes
 
-- No login on either port: anyone who can reach the board can drive the outputs.
-- Stop all (app button, `POST /device/stop_all`, `StopAll`) stops every player, including the
+- No login: anyone who can reach port 8001 can drive the outputs.
+- Stop all (app button, `POST /device/stop_all`) stops every player, including the
   ramp generator.
 - Loading anything stops that channel first; outputs stay off until armed.
 
 See also: `fpga/README.md` and the block docs next to it (`SEQUENCER.md`, `DDR4_PLAYER.md`,
-`ADC_CAPTURE.md`, `SERRODYNE_GENERATOR.md`), `device_server/README.md`, `app/README.md`.
+`ADC_CAPTURE.md`, `SERRODYNE_GENERATOR.md`), `app/README.md`.

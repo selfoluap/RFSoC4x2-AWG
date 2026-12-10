@@ -187,7 +187,7 @@ def get_device_info(hardware: HardwareService = Depends(get_hardware_service)):
 
 @app.get("/device/status", response_model=dict[str, Any])
 def get_device_status(hardware: HardwareService = Depends(get_hardware_service)):
-    """State of both outputs, whoever set them up (a script through gRPC, or the desktop app)."""
+    """State of both outputs, whoever set them up (a script or the desktop app)."""
     return hardware.device.status()
 
 

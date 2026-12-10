@@ -10,11 +10,11 @@ core; one app with a mode per instrument. Reliability and a clean Python API com
 - [ ] Fix the DDR4 / clock-wizard address overlap reported by the block-design check.
 - [ ] Bring-up on the board: sequencer, ADC capture, DDR4 player, serrodyne generator, DAC+ADC
       SYSREF sync (fixed latency across power cycles).
-- [ ] Put the desktop app (`app/`, `~/rfsoc-lab-app`) under version control.
+- [x] Put the desktop app (`app/`) under version control.
 
 ## Architecture: instruments as overlays
 
-- **Shared core** (in every overlay): RF data converters, clocks, SYSREF sync, DDR4, device server.
+- **Shared core** (in every overlay): RF data converters, clocks, SYSREF sync, DDR4, web backend.
 - **Signal generator**: AWG (BRAM + DDR4 playback), built-in waveforms, serrodyne generator.
 - **Spectrum analyzer**: ADC capture, FFT in the FPGA for a fast live view.
 - **Sequencer** (later): lab timing and triggers.

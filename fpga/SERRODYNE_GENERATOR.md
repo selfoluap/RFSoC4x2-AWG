@@ -164,8 +164,7 @@ gen.wait_done(timeout=10)
 x = gen.model(samples=65536)             # bit-exact expected output, for checks and headroom
 ```
 
-The device server and gRPC API (`LoadRamp`) and the h2pcontrol Doppler example get the same
-parameters in a later step.
+The web backend takes the same parameters (`POST /device/{channel}/ramp`, see `ARCHITECTURE.md`).
 
 ## Predistortion
 
@@ -218,7 +217,6 @@ parameters in a later step.
 | RTL `SerrodyneGen` and testbench against the model | 1-1.5 days |
 | Block design, build (about 2.5 h), timing | half a day |
 | Board test | half a day |
-| Device server / gRPC / h2pcontrol example | half a day |
 | `DacEqualizer` (FIR), after the inverse-sinc test | about 2 days, separate |
 
 ## Choices made (change before the RTL if needed)

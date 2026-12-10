@@ -94,7 +94,7 @@ models together, the live-view analog-trigger tests. The Verilog (`src/rtl/Analo
 
 The desktop app (`app/`, Scope view) shows one ADC input continuously: time trace, spectrum
 (FFT size 1,024 to 65,536, averaging over up to 256 frames, max hold) or spectrogram
-(frequency over time within one record). The web app no longer has a live panel.
+(frequency over time within one record).
 
 How it works (software only, no FPGA change):
 

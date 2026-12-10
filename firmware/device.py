@@ -6,10 +6,10 @@
 The players behind it (on-chip loop, sequence mode, DDR4, serrodyne ramp generator) differ in
 what they can play,
 not in how they are operated, so callers pick a playback mode and otherwise use one interface.
-The gRPC device server, the web backend and notebooks all go through this class; it holds a
-lock, so they can share one board.
+The web backend, scripts and notebooks all go through this class; it holds a lock, so they can
+share one board.
 
-Nothing here knows about gRPC, FastAPI or PYNQ: the class takes an overlay controller object
+Nothing here knows about FastAPI or PYNQ: the class takes an overlay controller object
 (``firmware.OverlayController`` on the board, a stand-in in tests).
 """
 
@@ -385,7 +385,7 @@ def get_device() -> DeviceCore:
     """The one DeviceCore of this process, created on first use.
 
     Loading the overlay programs the FPGA, so a process must do it once and share the result:
-    the device server and the web backend both call this. The bitstream is the packaged one,
+    the web backend and scripts in the same process both call this. The bitstream is the packaged one,
     or the file named by the RFSOC_BITFILE environment variable.
     """
     global _device
