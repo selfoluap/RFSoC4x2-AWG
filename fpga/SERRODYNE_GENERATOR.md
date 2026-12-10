@@ -90,7 +90,7 @@ Prototype results (`proto.py`, numpy, same integer arithmetic):
 |---|---|
 | Lines | 4 per channel |
 | Line frequency | any, -4.9 to +4.9 GHz (the analog bandwidth limits what is useful) |
-| Gating period T | 32 to 65,535 samples (3.3 ns to 6.7 us); segment edges at any sample |
+| Gating period T | 32 to 65,535 samples (3.3 ns to 6.7 us): one cycle of the line pattern, repeated for as long as the output runs; sets the sideband spacing fs / T (5.036 MHz at 1952). Segment edges at any sample |
 | Sweep step per update | any (48 bit), so step mode can jump a full grid step |
 | Sweep length | up to 2^32 clocks = 13.98 s |
 | Step mode interval | 1 to 2^32 clocks |

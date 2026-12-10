@@ -478,7 +478,13 @@ impl App {
 
     /// Longest record for the input selection.
     fn record_capacity(&self) -> u32 {
-        if self.adc == "all" { self.all_capacity } else { self.capacity }
+        match (self.adc, self.all_capacity) {
+            // the All button shows from /device/info, before the live connection has sent the
+            // capacities: the four inputs share the one buffer
+            ("all", 0) => self.capacity / 4,
+            ("all", n) => n,
+            _ => self.capacity,
+        }
     }
 
     fn live_settings(&self) -> Value {
@@ -1165,14 +1171,18 @@ impl App {
         if several && self.display != Display::Spectrogram {
             plot = plot.legend(Legend::default());
         }
-        if std::mem::take(&mut self.fit) {
+        let fit = std::mem::take(&mut self.fit);
+        if fit {
             plot = plot.reset();
         }
         plot.show(ui, |p| {
             navigate(p);
+            // plot_bounds() is the last frame's: while the plot fits itself to the data (after Fit,
+            // or before any zoom) all of it goes in, or the fit only sees what was on screen
             let b = p.plot_bounds();
+            let (x0, x1) = if fit || p.auto_bounds().x { (f64::NEG_INFINITY, f64::INFINITY) } else { (b.min()[0], b.max()[0]) };
             for (name, xs, ys, color, width) in &series {
-                p.line(Line::new(name.clone(), dsp::decimate_visible(xs, ys, b.min()[0], b.max()[0], 4000)).color(*color).width(*width));
+                p.line(Line::new(name.clone(), dsp::decimate_visible(xs, ys, x0, x1, 4000)).color(*color).width(*width));
             }
             if let Some(image) = image {
                 p.image(image);
@@ -1261,7 +1271,8 @@ impl App {
             ui.add(quantity(&mut self.cap_timeout_s, "s", 1.0, 0.01..=30.0, 0.05));
             ui.end_row();
             ui.label("");
-            ui.checkbox(&mut self.cap_auto, "capture anyway after timeout");
+            // short label: a wider row makes the 280 px side panel grow under the plot
+            ui.checkbox(&mut self.cap_auto, "capture on timeout").on_hover_text("Capture anyway when no trigger comes within the timeout");
             ui.end_row();
             if self.cap_trigger.starts_with("dac") {
                 ui.label("");
@@ -1310,12 +1321,12 @@ impl App {
                 s["peak_dbfs"].as_f64().map_or("–".into(), |p| format!("{p:.1}")),
                 s["events"].as_u64().map_or("–".into(), |e| e.to_string()),
             );
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(text).size(12.0).color(if off { AMBER } else { MUTED }));
-                if off && ui.small_button("Send").clicked() {
-                    self.apply_trigger();
-                }
-            });
+            // wrapped, with the button below: on one line the status could be wider than the side
+            // panel, which then grew to the left over the plot
+            ui.add(egui::Label::new(RichText::new(text).size(12.0).color(if off { AMBER } else { MUTED })).wrap());
+            if off && ui.small_button("Send").clicked() {
+                self.apply_trigger();
+            }
         }
     }
 
@@ -1382,7 +1393,7 @@ impl App {
                 return;
             };
             egui::Grid::new("info").num_columns(2).spacing([24.0, 8.0]).show(ui, |ui| {
-                let caps: Vec<&str> = ["loop", "sequence", "long", "ramp", "ramp_repeat", "external_trigger", "adc", "analog_trigger"]
+                let caps: Vec<&str> = ["loop", "sequence", "long", "ramp", "ramp_repeat", "external_trigger", "adc", "adc_all", "analog_trigger"]
                     .into_iter()
                     .filter(|c| info["capabilities"][*c].as_bool() == Some(true))
                     .collect();
@@ -1744,7 +1755,9 @@ mod tests {
         // all four inputs: one trace each, averaging starts over when the inputs change
         let four: Vec<(String, Vec<i16>)> = ["A", "B", "C", "D"].iter().map(|i| (i.to_string(), samples[..16384].to_vec())).collect();
         app.info.as_mut().unwrap()["capabilities"]["adc_all"] = json!(true);
-        (app.adc, app.all_capacity, app.samples) = ("all", 65536, 262144);
+        (app.adc, app.all_capacity, app.samples) = ("all", 0, 262144);
+        assert_eq!(app.record_capacity(), 65536, "before the live info arrives");
+        app.all_capacity = 65536;
         assert_eq!(app.record_capacity(), 65536);
         for seq in 6..=7 {
             app.set_record(four.clone(), 2.4576e9, None, Some((seq, 4.2)), true);

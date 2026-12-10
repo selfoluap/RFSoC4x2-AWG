@@ -93,7 +93,7 @@ models together, the live-view analog-trigger tests. The Verilog (`src/rtl/Analo
 
 ## Live view (desktop app)
 
-The desktop app (`app/`, Scope view) shows one ADC input continuously: time trace, spectrum
+The desktop app (`app/`, Scope view) shows one ADC input or all four continuously: time trace, spectrum
 (FFT size 1,024 to 65,536, averaging over up to 256 frames, max hold) or spectrogram
 (frequency over time within one record).
 
@@ -114,7 +114,11 @@ How it works (software only, no FPGA change):
   the analog trigger.
 
 State: the frame builder and connection loop pass 8 tests off the board; the app's DSP, the
-frame parsing and a headless draw of every view pass `cargo test`. **Not yet run** on the board.
+frame parsing and a headless draw of every view pass `cargo test`. Run on the board (adc4
+bitstream, free trigger, 15 fps, 65,536 samples per input with all four inputs): about 25 ms per
+capture, a 250 MHz loopback sine read 250.2 MHz at -13.7 dBFS; screenshot in the
+[README](../README.md#desktop-app). The analog trigger mode of the live view is not yet tried on
+the board.
 
 Files: `backend/services/live.py`, `/adc/live` in `backend/backend.py`,
 `app/src/backend.rs` (client), `app/src/dsp.rs`, `app/src/main.rs` (Scope view).

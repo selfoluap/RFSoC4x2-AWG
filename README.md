@@ -51,7 +51,26 @@ spectra, averaging, max hold and the spectrogram itself.
 - **Generator**: test waveforms, waveform files, and the ramp generator, per output; arm, trigger,
   stop. **Stop all** is always visible.
 - **Device**: bitstream and its capabilities, reference clock, multi-tile sync.
-- **Logs**: the board's log.
+- **Log**: the board's log.
+
+![Scope: live spectrum of all four inputs](docs/images/app-scope-spectrum.png)
+
+*Live view of all four inputs, with DAC A and DAC B cabled to ADC A and ADC B: DAC A plays a
+250 MHz sine (blue), DAC B holds the end of a chirp of three ramps (orange); C and D carry no
+signal.*
+
+<table>
+  <tr>
+    <td><a href="docs/images/app-scope-time.png"><img src="docs/images/app-scope-time.png" alt="Scope, time trace"></a></td>
+    <td><a href="docs/images/app-generator.png"><img src="docs/images/app-generator.png" alt="Generator, ramp settings"></a></td>
+    <td><a href="docs/images/app-device.png"><img src="docs/images/app-device.png" alt="Device view"></a></td>
+  </tr>
+  <tr>
+    <td>Scope: the same capture as time traces</td>
+    <td>Generator: three ramp lines with a 604 MHz chirp and its preview</td>
+    <td>Device: bitstream, capabilities, clock reference, tile sync</td>
+  </tr>
+</table>
 
 Start the backend on the board and the app on the PC; details in [app/README.md](app/README.md):
 
