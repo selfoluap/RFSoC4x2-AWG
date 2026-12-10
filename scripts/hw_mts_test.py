@@ -5,15 +5,17 @@ Each round syncs the tiles (DAC 0+2, and ADC 0+2 when the bitstream has it), pla
 sine on both DACs and captures each on its own loopback ADC, triggered by that DAC's start. The
 sine's delay in the record is the arrival time after the start; DAC B minus DAC A must not change
 from sync to sync. Old bitstreams jumped by 16 DAC samples (1.63 ns) after most syncs.
-Uses the firmware of the deployed backend (~xilinx/rfsoc-lab). Stop the backend first.
+Uses the backend and firmware of this tree (AWG_LAB=~xilinx/rfsoc-lab uses the deployed backend's
+instead). Stop the backend first.
 Results: results/mts/<stamp>/mts_<stamp>.txt and .json.
 """
 import os
 import sys
 import numpy as np
 from hwtest import HwTest, LOOPBACK, BITFILE
-LAB = os.path.expanduser("~xilinx/rfsoc-lab")
-sys.path.insert(0, LAB)                       # its firmware has sync_tiles with ADC sync
+LAB = os.environ.get("AWG_LAB")               # e.g. ~xilinx/rfsoc-lab to test the deployed backend's code
+if LAB:
+    sys.path.insert(0, os.path.expanduser(LAB))
 DAC_FS, ADC_FS = 9.8304e9, 2.4576e9
 N = 16384                                    # loop length, whole number of periods
 F = 100 * DAC_FS / N                         # 60 MHz: period 16.7 ns, a 1.63 ns jump is 35 degrees
