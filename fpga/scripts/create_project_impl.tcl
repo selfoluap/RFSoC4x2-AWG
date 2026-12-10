@@ -19,12 +19,80 @@ proc create_project_from_sources {} {
 
     add_files -fileset sources_1 $::cfg(rtl_files)
     add_files -fileset constrs_1 $::cfg(xdc_file)
+    if {$::cfg(enable_adc) && !$::cfg(enable_seq)} {
+        error "RFSOC_AWG_ADC=1 needs RFSOC_AWG_SEQ=1 (the capture can be triggered by playback start)"
+    }
+    if {$::cfg(enable_srdg) && !$::cfg(enable_seq)} {
+        error "RFSOC_AWG_SRDG=1 needs RFSOC_AWG_SEQ=1 (the generator sits behind the sequencer)"
+    }
+    if {$::cfg(enable_srdg)} {
+        foreach rtl_file $::cfg(srdg_rtl_files) {
+            require_file "serrodyne generator RTL source" $rtl_file
+        }
+        require_file "serrodyne generator block design Tcl" $::cfg(srdg_bd_tcl_file)
+        add_files -fileset sources_1 $::cfg(srdg_rtl_files)
+    }
+    if {$::cfg(enable_adc)} {
+        foreach rtl_file $::cfg(adc_rtl_files) {
+            require_file "ADC capture RTL source" $rtl_file
+        }
+        require_file "ADC capture XDC constraints" $::cfg(adc_xdc_file)
+        require_file "ADC capture block design Tcl" $::cfg(adc_bd_tcl_file)
+        add_files -fileset sources_1 $::cfg(adc_rtl_files)
+        add_files -fileset constrs_1 $::cfg(adc_xdc_file)
+    }
+    if {$::cfg(enable_seq) || $::cfg(enable_ddr4)} {
+        require_file "external trigger XDC constraints" $::cfg(trigger_xdc_file)
+        require_file "sequencer block design Tcl" $::cfg(seq_bd_tcl_file)
+        add_files -fileset constrs_1 $::cfg(trigger_xdc_file)
+    }
+    if {$::cfg(enable_seq)} {
+        foreach rtl_file $::cfg(seq_rtl_files) {
+            require_file "sequencer RTL source" $rtl_file
+        }
+        require_file "sequencer XDC constraints" $::cfg(seq_xdc_file)
+        add_files -fileset sources_1 $::cfg(seq_rtl_files)
+        add_files -fileset constrs_1 $::cfg(seq_xdc_file)
+    }
+    if {$::cfg(enable_ddr4)} {
+        foreach rtl_file $::cfg(ddr4_rtl_files) {
+            require_file "DDR4 player RTL source" $rtl_file
+        }
+        require_file "DDR4 player XDC constraints" $::cfg(ddr4_xdc_file)
+        require_file "DDR4 player block design Tcl" $::cfg(ddr4_bd_tcl_file)
+        add_files -fileset sources_1 $::cfg(ddr4_rtl_files)
+        add_files -fileset constrs_1 $::cfg(ddr4_xdc_file)
+    }
     update_compile_order -fileset sources_1
 
     source $::cfg(bd_tcl_file)
     open_bd_design [get_files [format "*/%s.bd" $::cfg(bd_name)]]
 
     validate_current_design
+    # add-ons come after the reference design has passed its own checks
+    if {$::cfg(enable_seq) || $::cfg(enable_ddr4)} {
+        source $::cfg(seq_bd_tcl_file)          ;# also holds the helper procs both add-ons use
+    }
+    if {$::cfg(enable_seq)} {
+        add_sequencer
+    }
+    if {$::cfg(enable_adc)} {
+        source $::cfg(adc_bd_tcl_file)
+        add_adc_capture
+        require_connected "RFDC ADC user SYSREF" [get_bd_pins /usp_rf_data_converter_1/user_sysref_adc]
+    }
+    if {$::cfg(enable_ddr4)} {
+        source $::cfg(ddr4_bd_tcl_file)
+        add_ddr4_player
+    }
+    if {$::cfg(enable_srdg)} {
+        source $::cfg(srdg_bd_tcl_file)
+        add_serrodyne                           ;# last: it re-routes the player outputs
+    }
+    if {$::cfg(enable_seq) || $::cfg(enable_ddr4)} {
+        validate_bd_design
+        save_bd_design
+    }
     generate_target all [get_files [format "*/%s.bd" $::cfg(bd_name)]]
     export_ip_user_files -of_objects [get_files [format "*/%s.bd" $::cfg(bd_name)]] -no_script -sync -force -quiet
     make_wrapper -files [get_files [format "*/%s.bd" $::cfg(bd_name)]] -top -import -force
@@ -87,7 +155,7 @@ proc validate_current_design {} {
     require_connected "DAC2 sample_count" [get_bd_pins /hier_dac2_play/sample_count]
     require_connected "DAC2 RFDC stream" [get_bd_intf_pins /usp_rf_data_converter_1/s20_axis]
     require_connected "PL_SYSREF fabric port" [get_bd_ports PL_SYSREF]
-    require_connected "SYSREF synchronizer output" [get_bd_pins /clocktree/synchronizeSYSREF/dest_out]
+    require_connected "SYSREF capture output" [get_bd_pins /clocktree/sysrefCapture/user_sysref]
     require_connected "RFDC DAC user SYSREF" [get_bd_pins /usp_rf_data_converter_1/user_sysref_dac]
 
     require_absent "ADC2 clock input port" [get_bd_intf_ports -quiet adc2_clk]

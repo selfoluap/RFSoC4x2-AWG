@@ -56,8 +56,8 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 
 set list_projs [get_projects -quiet]
 if { $list_projs eq "" } {
-   create_project project_1 myproj -part xczu48dr-fsvg1517-2-e
-   set_property BOARD_PART xilinx.com:zcu208:part0:2.0 [current_project]
+   create_project project_1 myproj -part xczu48dr-ffvg1517-2-e
+   set_property BOARD_PART realdigital.org:rfsoc4x2:part0:1.0 [current_project]
 }
 
 
@@ -144,7 +144,6 @@ xilinx.com:ip:zynq_ultra_ps_e:3.5\
 xilinx.com:ip:util_ds_buf:2.2\
 xilinx.com:ip:clk_wiz:6.0\
 xilinx.com:ip:proc_sys_reset:5.0\
-xilinx.com:ip:xpm_cdc_gen:1.0\
 xilinx.com:ip:axi_gpio:2.0\
 xilinx.com:ip:xlslice:1.0\
 xilinx.com:ip:axi_bram_ctrl:4.1\
@@ -179,6 +178,7 @@ if { $bCheckModules == 1 } {
    set list_check_mods "\ 
 DACRAMstreamer\
 DACRAMstreamer\
+SysrefCapture\
 "
 
    set list_mods_missing ""
@@ -632,6 +632,10 @@ proc create_hier_cell_clocktree { parentCell nameHier } {
 
 
   # Create instance: clkwiz, and set properties
+  # Phase alignment (feedback through a BUFG): the MMCM cancels its own clock-tree delay, so
+  # clkRF/clkRFdiv2 line up with PL_CLK in every process corner. Without it rf_clk arrived
+  # 1.8 ns (fast) to 3.2 ns (slow) after PL_CLK, which left no timing window for the timed
+  # SYSREF capture in SysrefCapture.v. Frequencies are unchanged.
   set clkwiz [ create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wiz:6.0 clkwiz ]
   set_property -dict [list \
     CONFIG.AUTO_PRIMITIVE {MMCM} \
@@ -676,7 +680,7 @@ proc create_hier_cell_clocktree { parentCell nameHier } {
     CONFIG.PRIM_SOURCE {Global_buffer} \
     CONFIG.SECONDARY_SOURCE {Single_ended_clock_capable_pin} \
     CONFIG.USE_LOCKED {true} \
-    CONFIG.USE_PHASE_ALIGNMENT {false} \
+    CONFIG.USE_PHASE_ALIGNMENT {true} \
     CONFIG.USE_RESET {true} \
   ] $clkwiz
 
@@ -687,14 +691,17 @@ proc create_hier_cell_clocktree { parentCell nameHier } {
   # Create instance: RFegressReset, and set properties
   set RFegressReset [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 RFegressReset ]
 
-  # Create instance: synchronizeSYSREF, and set properties
-  set synchronizeSYSREF [ create_bd_cell -type ip -vlnv xilinx.com:ip:xpm_cdc_gen:1.0 synchronizeSYSREF ]
-  set_property -dict [list \
-    CONFIG.CDC_TYPE {xpm_cdc_single} \
-    CONFIG.DEST_SYNC_FF {2} \
-    CONFIG.INIT_SYNC_FF {true} \
-    CONFIG.WIDTH {1} \
-  ] $synchronizeSYSREF
+  # Create instance: sysrefCapture (src/rtl/SysrefCapture.v): PL SYSREF captured on PL_CLK, then
+  # re-registered on clkRF as a timed synchronous path, so multi-tile sync is deterministic
+  set block_name SysrefCapture
+  set block_cell_name sysrefCapture
+  if { [catch {set sysrefCapture [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   } elseif { $sysrefCapture eq "" } {
+     catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   }
 
 
   # Create interface connections
@@ -702,15 +709,15 @@ proc create_hier_cell_clocktree { parentCell nameHier } {
 
   # Create port connections
   connect_bd_net -net BUFG_I_0_1 [get_bd_pins PL_CLK] [get_bd_pins BUFG_PL_CLK/BUFG_I]
-  connect_bd_net -net PL_SYSREF_1 [get_bd_pins PL_SYSREF] [get_bd_pins synchronizeSYSREF/src_in]
+  connect_bd_net -net PL_SYSREF_1 [get_bd_pins PL_SYSREF] [get_bd_pins sysrefCapture/sysref_in]
   connect_bd_net -net RFegressReset_peripheral_aresetn [get_bd_pins RFegressReset/peripheral_aresetn] [get_bd_pins egress_aresetn]
-  connect_bd_net -net clk_wiz_0_clk_out1 [get_bd_pins clkwiz/clk_out1] [get_bd_pins clkRF] [get_bd_pins synchronizeSYSREF/dest_clk]
+  connect_bd_net -net clk_wiz_0_clk_out1 [get_bd_pins clkwiz/clk_out1] [get_bd_pins clkRF] [get_bd_pins sysrefCapture/rf_clk]
   connect_bd_net -net clk_wiz_0_locked [get_bd_pins clkwiz/locked] [get_bd_pins RFegressReset/dcm_locked]
-  connect_bd_net -net clk_wiz_adc0_clk_out2 [get_bd_pins clkwiz/clk_out2] [get_bd_pins clkRFdiv2] [get_bd_pins RFegressReset/slowest_sync_clk]
+  connect_bd_net -net clk_wiz_adc0_clk_out2 [get_bd_pins clkwiz/clk_out2] [get_bd_pins clkRFdiv2] [get_bd_pins RFegressReset/slowest_sync_clk] [get_bd_pins sysrefCapture/adc_clk]
   connect_bd_net -net clkwiz_interrupt [get_bd_pins clkwiz/interrupt] [get_bd_pins interrupt]
   connect_bd_net -net proc_sys_reset_0_peripheral_aresetn [get_bd_pins PSreset_control/peripheral_aresetn] [get_bd_pins s_axi_aresetn] [get_bd_pins clkwiz/s_axi_aresetn]
-  connect_bd_net -net synchronizeSYSREF_dest_out [get_bd_pins synchronizeSYSREF/dest_out] [get_bd_pins UserSYSREF]
-  connect_bd_net -net util_ds_buf_0_BUFG_O [get_bd_pins BUFG_PL_CLK/BUFG_O] [get_bd_pins clkwiz/clk_in1] [get_bd_pins synchronizeSYSREF/src_clk]
+  connect_bd_net -net sysrefCapture_user_sysref [get_bd_pins sysrefCapture/user_sysref] [get_bd_pins UserSYSREF]
+  connect_bd_net -net util_ds_buf_0_BUFG_O [get_bd_pins BUFG_PL_CLK/BUFG_O] [get_bd_pins clkwiz/clk_in1] [get_bd_pins sysrefCapture/pl_clk]
   connect_bd_net -net zynq_ultra_ps_e_0_pl_clk0 [get_bd_pins s_axi_aclk] [get_bd_pins clkwiz/ref_clk] [get_bd_pins clkwiz/s_axi_aclk] [get_bd_pins PSreset_control/slowest_sync_clk]
   connect_bd_net -net zynq_ultra_ps_e_0_pl_resetn0 [get_bd_pins ext_reset_in] [get_bd_pins PSreset_control/ext_reset_in] [get_bd_pins RFegressReset/ext_reset_in]
 

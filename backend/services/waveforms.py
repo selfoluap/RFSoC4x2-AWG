@@ -1,36 +1,6 @@
-from functools import lru_cache
-from typing import Tuple
-
 import numpy as np
 
-from backend.signal_utils import parse_freqs_mhz, parse_ratios
 from firmware import signals
-
-
-@lru_cache(maxsize=32)
-def generate_serrodyne_cached(
-    ratios_str: str,
-    freqs_str: str,
-    T_total_us: float,
-    amp: int,
-    buf_len: int,
-    dac_sr: float,
-) -> Tuple[Tuple[float, ...], Tuple[int, ...], int]:
-    T_s = T_total_us * 1e-6
-    ratios = parse_ratios(ratios_str)
-    freqs_hz = parse_freqs_mhz(freqs_str)
-
-    x, y, N = signals.serrodyne(
-        ratios,
-        freqs_hz,
-        T_s,
-        amplitude=amp,
-        sample_rate=dac_sr,
-        max_points=int(buf_len),
-        continuous_phase=False,
-    )
-
-    return tuple(x.tolist()), tuple(y.tolist()), N
 
 
 def generate_simple_waveform(

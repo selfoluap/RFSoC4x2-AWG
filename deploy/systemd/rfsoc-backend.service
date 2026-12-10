@@ -1,12 +1,13 @@
 [Unit]
-Description=RFSoC AWG Backend
+Description=RFSoC AWG web backend for the desktop app (port 8001, no login)
 After=network.target
 
 [Service]
 Type=simple
 WorkingDirectory=/home/xilinx/RFSoC4x2-AWG
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/bin/bash -lc 'source /etc/profile.d/pynq_venv.sh && source /etc/profile.d/xrt_setup.sh && uvicorn backend.backend:app --host 127.0.0.1 --port 8001'
+Environment=RFSOC_BACKEND_HOST=0.0.0.0
+ExecStart=/bin/bash -lc 'source /etc/profile.d/pynq_venv.sh && source /etc/profile.d/xrt_setup.sh && python3 -m backend'
 Restart=on-failure
 RestartSec=5
 
