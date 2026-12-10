@@ -3,8 +3,8 @@
 Plays waveforms of seconds instead of microseconds by keeping them in the PL DDR4 and streaming
 them to the DAC through a short FIFO.
 
-**Status: logic verified on a register-transfer model, not yet simulated in an HDL simulator,
-not yet built in Vivado, not yet run on a board.** See [What is verified](#what-is-verified).
+**Status: in every bitstream since 2026-12-03 and the RTL passes its testbench in Vivado xsim,
+but playback has not been tested on the board yet.** See [What is verified](#what-is-verified).
 
 ## What you get
 
@@ -114,19 +114,19 @@ A DDR4 refresh pause is below 1 us. The pauses of the real controller have not b
 | Control logic: every played sample equals the stored sample, all seven modes, lengths 1 to 50000 words, counted and endless loops, abort and re-arm, back-pressure, irregular DDR4 timing, fixed trigger latency, underflow detection, low-water mark | 70 tests pass on the Python register-transfer model (`pytest tests/test_ddr4_player_model.py`) |
 | Python driver, including bit-packing | 21 tests pass against fake GPIOs (`pytest tests/test_ddr4_player.py`) |
 | Storage format: a waveform packed by the driver comes out of the model's DAC port, 14/12/8 bit | 3 tests pass (`pytest tests/test_ddr4_full_rate_end_to_end.py`) |
-| Verilog source | **not compiled or simulated**: no simulator was available where this was written. The model mirrors the RTL register by register, but it cannot catch a typo in the Verilog |
-| Block design script, constraints | **not run through Vivado** |
-| Hardware | **not tested** |
+| Verilog source | `hdl/tb_DDR4Streamer.v` passes in Vivado xsim 2024.1 (2026-12-10): 16 playback tests |
+| Block design script, constraints | built in every bitstream since 2026-12-03; timing met in all the board-tested builds |
+| Hardware | the driver finds both DDR4 players on the board (`hw_loopback_test.py`); **DDR4 calibration, playback and the full-rate modes are not tested yet** (steps 3 and 4 below) |
 
 ## Bring-up order
 
-1. Simulate:
+1. Simulate (done; Icarus Verilog shown, the 2026-12-10 run used Vivado xsim):
    ```bash
    iverilog -g2012 -o tb_ddr4 hdl/tb_DDR4Streamer.v fpga/src/rtl/DDR4Streamer.v \
        fpga/src/rtl/awg_async_fifo.v && vvp tb_ddr4
    ```
    Expected last line: `PASS: 16 playback tests, no errors`.
-2. Build with the DDR4 design enabled: `RFSOC_AWG_DDR4=1 ./build_all.sh`. Without the variable
+2. Build with the DDR4 design enabled (done): `RFSOC_AWG_DDR4=1 ./build_all.sh`. Without the variable
    the reference design is built exactly as before.
 3. On the board, check in this order: DDR4 calibration completes (PS can write and read back the
    window at `0x10_0000_0000`), `probe_ddr4_bytes` result, a short one-shot at 16x with a scope,
@@ -136,13 +136,13 @@ A DDR4 refresh pause is below 1 us. The pauses of the real controller have not b
    A low-water mark that stays high in 12-bit mode and reaches 0 in 14-bit mode means the
    controller's sustained read rate lies between 14.7 and 17.2 GB/s.
 
-Points that need a decision or a check on the first Vivado run:
+Points from the first Vivado runs (settled ones say so; the rest need the board):
 
-- **Device package.** The project targets `xczu48dr-fsvg1517-2-e` with the ZCU208 board part. The
-  RFSoC4x2 base overlay uses `xczu48dr-ffvg1517-2-e` with `realdigital.org:rfsoc4x2:part0:1.0`.
-  The DDR4 controller uses package trace delays, so build the DDR4 variant for the `ffvg` part.
-- **Module interfaces.** Check that Vivado infers `m_axi` (read-only AXI4 master), `s_axis` and
-  `m_axis` on `DDR4Player` as intended.
+- **Device package.** Settled: the project targets `xczu48dr-ffvg1517-2-e` with
+  `realdigital.org:rfsoc4x2:part0:1.0`, as the RFSoC4x2 base overlay does (the DDR4 controller
+  uses package trace delays).
+- **Module interfaces.** Settled: the design builds and the driver finds both players. Vivado infers `m_axi` (read-only AXI4 master), `s_axis` and
+  `m_axis` on `DDR4Player`.
 - **Runtime interpolation change** (interpolated modes only; the full-rate modes use the
   converter exactly as the BRAM player does). The driver switches the RFDC block with
   `InterpolationFactor` and `FabWrVldWords` while the stream clock stays at 614.4 MHz. Confirm on
@@ -154,7 +154,7 @@ Points that need a decision or a check on the first Vivado run:
 - **Multi-tile sync.** Re-run `sync_dac_tiles()` after changing the interpolation.
 - **DDR4 size.** The board is documented with 4 GB of PL DDR4, the base overlay maps an 8 GiB
   window. The driver probes for aliasing and uses what is really there.
-- **Timing at 307.2 MHz.** The FIFO read path is block RAM -> mux -> register; the unpacker is an
+- **Timing at 307.2 MHz.** Settled: met after the two-stage FIFO read (commit f23e955). The FIFO read path is block RAM -> mux -> register; the unpacker is an
   8:1 mux per bit with its own pipeline stage. If either fails timing, add a register stage
   after the FIFO.
 - **Trigger pin.** `ext_trigger` is on PMOD0 pin 0, LVCMOS18 at the FPGA. Check the board manual

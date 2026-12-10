@@ -122,16 +122,26 @@ the difference took one of two values 3.26 ns apart. Both outputs still move tog
 
 Building with `RFSOC_AWG_DDR4=1` in the environment adds the PL DDR4 controller and a DDR4 player
 per DAC: 0.25 to 0.44 s at the full 9.8304 GS/s from bit-packed samples, or 1.75 to 3.5 s at a
-reduced input rate. It is off by default and has not been built or tested on hardware yet. See [DDR4_PLAYER.md](DDR4_PLAYER.md).
+reduced input rate. Off by default; built in the bitstream in `overlays/`, playback not yet tested
+on hardware. See [DDR4_PLAYER.md](DDR4_PLAYER.md).
 
 ## Optional: sequence mode
 
 Building with `RFSOC_AWG_SEQ=1` replaces the looping player by one that plays stored blocks with
 repeat counts on a trigger (for example a 4 ms Doppler staircase) and doubles the waveform
-memory. Off by default, not yet built or tested on hardware. See [SEQUENCER.md](SEQUENCER.md).
+memory. Off by default; built in the bitstream in `overlays/` and tested on the board. See
+[SEQUENCER.md](SEQUENCER.md).
 
 ## Optional: ADC capture and spectrum
 
 Building with `RFSOC_AWG_SEQ=1 RFSOC_AWG_ADC=1` enables the four ADCs and adds a triggered
-capture memory (262,144 samples at 2457.6 MS/s) with a Python spectrum function. Off by default,
-not yet built or tested on hardware. See [ADC_CAPTURE.md](ADC_CAPTURE.md).
+capture memory (262,144 samples of one input or 65,536 of all four, at 2457.6 MS/s) with a
+Python spectrum function. Off by default; built in the bitstream in `overlays/` and tested on the
+board (the analog trigger not yet). See [ADC_CAPTURE.md](ADC_CAPTURE.md).
+
+## Optional: serrodyne ramp generator
+
+Building with `RFSOC_AWG_SRDG=1` (with `RFSOC_AWG_SEQ=1`) adds a generator per DAC that computes
+up to four serrodyne lines with a continuous or stepped linear frequency sweep in the FPGA,
+instead of playing them from memory. Off by default; built in the bitstream in `overlays/` and
+tested on the board. See [SERRODYNE_GENERATOR.md](SERRODYNE_GENERATOR.md).

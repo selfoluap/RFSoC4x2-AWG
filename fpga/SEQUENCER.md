@@ -3,8 +3,8 @@
 Plays stored blocks with repeat counts, at the full 9.8304 GS/s, on both DAC channels at once,
 started by a software or external trigger.
 
-**Status: logic verified on a register-transfer model, not yet simulated in an HDL simulator,
-not yet built in Vivado, not yet run on a board.**
+**Status: in every bitstream since 2026-12-03 and tested on the board (24/24 checks, last with
+build 20261208_154322 on 2026-12-10). The RTL passes its testbench in Vivado xsim.**
 
 ## What it does
 
@@ -94,19 +94,22 @@ player.wait_done(timeout=10)
 | --- | --- |
 | Sequencing logic: block order, repeat counts, all end modes, gap-free output, the full 120 x 168 x 61-row staircase, abort and re-arm, fixed trigger delay, legacy mode | 18 tests pass on the Python model |
 | Driver, run against that model, and the staircase generator against the design note's numbers | 9 tests pass |
-| Verilog source, block design script, constraints | **not compiled, simulated or built** |
-| Hardware | **not tested** |
+| Verilog source | `hdl/tb_DACSeqStreamer.v` passes in Vivado xsim 2024.1 (2026-12-10) |
+| Block design script, constraints | built in every bitstream since 2026-12-03; timing met in all the board-tested builds |
+| Hardware | `hw_seq_test.py` 24/24 on builds 20261203_190027, 20261204_103112 and 20261208_154322: start latency after the trigger fixed within 16 ps over 10 runs (215.4 / 217.4 ns, DAC B / DAC A, build 20261208_154322); one-shot length within 0.4 ns; blocks in order with the right repeat counts; end = stop, hold and loop; legacy `enable()`; the 4 ms Doppler staircase on both channels at once without a stall |
 
 ## Bring-up
 
-1. Simulate:
+Done; kept for rebuilding from scratch.
+
+1. Simulate (Icarus Verilog shown; the 2026-12-10 run used Vivado xsim):
    ```bash
    iverilog -g2012 -o tb_seq hdl/tb_DACSeqStreamer.v fpga/src/rtl/DACSeqStreamer.v && vvp tb_seq
    ```
    Expected last line: `PASS: sequencer tests, no errors`.
 2. Build: `RFSOC_AWG_SEQ=1 ./build_all.sh` (add `RFSOC_AWG_DDR4=1` for both).
 
-Points to check on the first run:
+Points that were checked on the first runs (all fine on the board):
 
 - **Memory read latency.** The player assumes data appears 3 clock cycles after the address
   (`READ_LATENCY`, matching the block memory's setting). If it is off by one, the first row of a

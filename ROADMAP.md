@@ -8,8 +8,12 @@ core; one app with a mode per instrument. Reliability and a clean Python API com
 - [x] Commit the Dec 8 timing fixes (SYSREF capture, clock-wizard phase alignment, ADC AXI on the
       100 MHz PS clock). Build `20261208_154322` meets timing (WNS +0.043 ns).
 - [ ] Fix the DDR4 / clock-wizard address overlap reported by the block-design check.
-- [ ] Bring-up on the board: sequencer, ADC capture, DDR4 player, serrodyne generator, DAC+ADC
-      SYSREF sync (fixed latency across power cycles).
+- [x] Bring-up on the board: sequencer, ADC capture (one and all inputs), serrodyne generator,
+      DAC multi-tile sync (2026-12-10, build `20261208_154322`; see the block docs in `fpga/`).
+- [ ] Bring-up on the board: DDR4 player (calibration, playback, full-rate modes), analog trigger,
+      serrodyne inverse-sinc test, fixed latency across power cycles.
+- [ ] Testbench `hdl/tb_DACRAMstreamer.v` needs an `ActivityDetector` module that is not in the
+      repository.
 - [x] Put the desktop app (`app/`) under version control.
 
 ## Architecture: instruments as overlays

@@ -1,10 +1,11 @@
 # ADC capture, spectrum, live view and analog trigger
 
-Records one of the four ADC inputs into on-chip memory on a trigger, turns a capture into a
+Records one of the four ADC inputs, or all four at once, into on-chip memory on a trigger, turns a capture into a
 spectrum in Python, shows both live in the desktop app, and can trigger on the ADC signal itself.
 
-**Status: logic verified on a register-transfer model, not yet simulated in an HDL simulator,
-not yet built in Vivado, not yet run on a board.**
+**Status: capture in every bitstream since 2026-12-03, all-inputs mode since build
+20261208_154322; tested on the board through the DAC -> ADC loopback (2026-12-10). The analog
+trigger is built and passes its testbench but has no board test yet.**
 
 ## What you get
 
@@ -158,12 +159,17 @@ stalled, and gaps in the stream's valid signal lose no samples.
 | --- | --- |
 | Capture logic: input select, record length, delay, all trigger sources, stream gaps, re-arm | 20 tests pass on the Python model |
 | Driver, run against that model; spectrum frequency, level in dBFS, averaging, aliasing | 14 tests pass |
-| Verilog source, block design script, constraints | **not compiled, simulated or built** |
-| Hardware | **not tested** |
+| Verilog source | `hdl/tb_ADCCapture.v` and `hdl/tb_AnalogTrigger.v` pass in Vivado xsim 2024.1 (2026-12-10) |
+| Block design script, constraints | built in every bitstream since 2026-12-03; timing met in all the board-tested builds |
+| Hardware, one input | `hw_loopback_test.py` 18/18 (builds 20261203_190027, 20261204_103112, 20261208_154322): DAC A arrives on ADC A and DAC B on ADC B, -13 dBFS, fit SNR > 40 dB, crosstalk below -60 dBc, inputs below -55 dBFS rms with the DACs off. Captures triggered by DAC playback start have a fixed delay (`hw_seq_test.py`, spread < 16 ps) |
+| Hardware, all inputs | `hw_adc4_test.py` 24/24 (build 20261208_154322): 65,536 samples per input, each tone only on its own input (crosstalk below -87 dBc), same level as a single-input capture within 0.01 dB, B - A delay identical within 1.1 ps over 30 captures |
+| Hardware, analog trigger | **not tested on the board** |
 
 ## Bring-up
 
-1. Simulate:
+Done; kept for rebuilding from scratch.
+
+1. Simulate (Icarus Verilog shown; the 2026-12-10 run used Vivado xsim):
    ```bash
    iverilog -g2012 -o tb_adc hdl/tb_ADCCapture.v fpga/src/rtl/ADCCapture.v \
        fpga/src/rtl/AnalogTrigger.v && vvp tb_adc
@@ -173,23 +179,18 @@ stalled, and gaps in the stream's valid signal lose no samples.
    `PASS: analog trigger tests, no errors`.
 2. Build: `RFSOC_AWG_SEQ=1 RFSOC_AWG_ADC=1 ./build_all.sh` (the ADC path needs the sequencer).
 
-Points to check on the first run:
+What the first board runs showed:
 
-- **ADC settings in the converter IP.** Tiles and clocking follow the board's base overlay. The
-  data-path values (real, no decimation, mixer bypassed, 8 samples per word) are my reading of
-  the IP parameters: confirm them in the IP dialog, and that the stream is 128 bit at 614.4 MHz.
-- **ADC reference clocks.** The script adds `adc0_clk` and `adc2_clk` inputs at 491.52 MHz, as
-  the base overlay has them; the existing clock setup in `OverlayController` already programs
-  that frequency.
-- **Input labels.** `ADC_INPUTS` maps connector labels A to D onto the four streams from other
-  RFSoC 4x2 firmware. Confirm with a cable and swap entries if needed.
-- **Sample order.** A captured sine should be smooth; a sawtooth pattern every 8 or 16 samples
-  means the word packing is reversed somewhere.
-- **Timing at 614.4 MHz** for the four width converters.
-- **Alignment to playback.** Bitstreams from 2026-12-05 put ADC tiles 0 and 2 in the multi-tile
-  sync too (`/device/sync_tiles`), from the same SYSREF as the DACs, so after a sync the delay
-  between DAC output and capture should not change between power cycles. Older bitstreams sync
-  only the DACs: the delay is fixed within a power cycle but can change by a few samples.
+- **Converter settings**: real, decimation by 2, mixer bypassed, 8 samples per 307.2 MHz word
+  (`add_adc_capture.tcl`). Without decimation the RFDC does not accept that stream width.
+- **Input labels**: confirmed with cables for A and B (DAC A -> ADC A, DAC B -> ADC B). C and D
+  follow from the tile order and stay quiet in the loopback test; not checked with a signal.
+- **Sample order**: a captured sine fits a sine to 48 dB SNR over the whole record, in both modes.
+- **Alignment to playback**: ADC tiles 0 and 2 are in the multi-tile sync (`/device/sync_tiles`),
+  from the same SYSREF as the DACs (`SysrefCapture.v`).
+- **Low frequencies**: the inputs are AC-coupled. A static 2.5 MHz pattern recorded through the
+  loopback did not match the model (correlation 0.55; 25 MHz and up match above 0.97). Not
+  investigated yet.
 
 ## Limits of this first version
 

@@ -1,11 +1,11 @@
-# Serrodyne ramp generator (plan)
+# Serrodyne ramp generator
 
 Generates the serrodyne pattern in the FPGA from a few registers, with a continuous linear
 Doppler sweep, instead of playing it from waveform memory.
 
-**Status (2026-12-03): RTL, driver and model written. The RTL matches the bit-exact Python model
-sample for sample in simulation (6 cases, both xsim modes); 26 model/driver tests pass. First
-build started 20:49; not yet run on the board.**
+**Status: in every bitstream since 2026-12-04 (`RFSOC_AWG_SRDG=1`) and tested on the board
+(last 2026-12-10, build 20261208_154322). Version 1.1 adds the end mode "repeat". The RTL matches
+the bit-exact Python model sample for sample in xsim (7 cases, both xsim modes).**
 
 ## Why
 
@@ -196,6 +196,17 @@ The web backend takes the same parameters (`POST /device/{channel}/ramp`, see `A
    5. RFDC inverse sinc off/on.
 4. **In the lab:** line purity on the light (Fabry-Pérot cavity or beat note). This cannot be
    automated here.
+
+Results:
+
+| Item | State |
+| --- | --- |
+| Testbench | `hdl/run_tb_serrodyne.sh`: 7 cases pass with and without `-debug` (2026-12-10) |
+| Board, `hw_serrodyne_test.py` | 16/16 on builds 20261204_103112 and 20261208_154322: static pattern = staircase block 0 (correlation > 0.98, level within 3 %), continuous sweep rate within 0.1 % and within 300 kHz of the programmed line at 60 times, no steps, step mode on the staircase grid, end modes stop / hold / loop, both channels at once, hand-back to the sequencer (items 1 to 4 above) |
+| Board, `hw_srdg_waveform_test.py` | 9/9 on build 20261204_103112: static patterns at 25 to 700 MHz and chirps recorded through the loopback match the band-limited model (correlation 0.95 to 0.99) |
+| Board, slow waveforms | 8/9 on build 20261204_103112: a static 2.5 MHz pattern does not match (correlation 0.55); the ADC inputs are AC-coupled. Not investigated yet |
+| Board, end mode "repeat" (1.1) | `hw_adc4_test.py`: sweep, hold and restart within 126 kHz at 9 times over 4 cycles |
+| Inverse sinc off/on (item 5) | **not tested yet** |
 
 ## Files
 
