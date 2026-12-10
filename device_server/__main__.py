@@ -1,7 +1,7 @@
 """python -m device_server: gRPC device server plus the web backend in one process.
 
 If the gRPC packages or the generated stubs are missing, only the web backend is started, so
-the board's web page keeps working on a system that has not been set up for gRPC yet.
+the web API for the desktop app keeps working on a system that has not been set up for gRPC yet.
 """
 
 import logging

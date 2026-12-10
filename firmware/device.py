@@ -1,9 +1,10 @@
 """Device core: one object that owns the hardware and gives every output the same operations.
 
-    load_loop / load_sequence / load_long  ->  arm  ->  (trigger)  ->  stop
+    load_loop / load_sequence / load_long / load_ramp  ->  arm  ->  (trigger)  ->  stop
     status() and info() for anyone who only watches
 
-The three players behind it (on-chip loop, sequence mode, DDR4) differ in what they can play,
+The players behind it (on-chip loop, sequence mode, DDR4, serrodyne ramp generator) differ in
+what they can play,
 not in how they are operated, so callers pick a playback mode and otherwise use one interface.
 The gRPC device server, the web backend and notebooks all go through this class; it holds a
 lock, so they can share one board.
@@ -20,9 +21,11 @@ from typing import Iterable
 
 import numpy as np
 
+from firmware import serrodyne
+
 DAC_SAMPLE_RATE = 9.8304e9
 CHANNELS = ("dac0", "dac2")
-MODES = ("loop", "sequence", "long")
+MODES = ("loop", "sequence", "long", "ramp")
 TRIGGERS = ("immediate", "software", "external")
 END_MODES = ("stop", "hold", "loop")
 FULL_RATE_BITS = (14, 12, 8)
@@ -40,6 +43,7 @@ class DeviceCore:
         self._mode = {channel: None for channel in CHANNELS}        # what is loaded
         self._loaded = {channel: 0 for channel in CHANNELS}         # samples loaded
         self._legacy_running = {channel: False for channel in CHANNELS}
+        self._tiles_initialized = False                           # init_tile_sync done since load / clock change
 
     # ------------------------------------------------------------------ what the build offers
     @property
@@ -50,6 +54,10 @@ class DeviceCore:
     def _ddr4(self) -> dict:
         return getattr(self.controller, "ddr4", None) or {}
 
+    @property
+    def _gen(self) -> dict:
+        return getattr(self.controller, "serrodyne", None) or {}
+
     def capabilities(self) -> dict:
         return {
             "loop": True,
@@ -57,7 +65,11 @@ class DeviceCore:
             "long": bool(self._ddr4),
             "external_trigger": bool(self._seq) or bool(self._ddr4),
             "adc": getattr(self.controller, "adc", None) is not None,
+            "adc_all": getattr(getattr(self.controller, "adc", None), "has_all", False),
             "analog_trigger": getattr(self.controller, "analog_trigger", None) is not None,
+            "ramp": bool(self._gen),
+            "ramp_repeat": bool(self._gen) and all(g.version >= serrodyne.VERSION_REPEAT
+                                                   for g in self._gen.values()),
         }
 
     def info(self) -> dict:
@@ -143,6 +155,20 @@ class DeviceCore:
             segment = player.load(chunks)
             return self._loaded_as(channel, "long", segment.num_samples)
 
+    def load_ramp(self, channel: str, lines, period_samples: int, **kwargs) -> dict:
+        """Configure the serrodyne ramp generator; see ``serrodyne.plan`` for the arguments.
+
+        The end mode (stop, hold, loop, repeat) is part of the configuration, so ``arm`` ignores ``end``
+        and ``repeats`` in this mode. The result has the plan (frequencies, steps) under "ramp".
+        """
+        with self._lock:
+            self._check_channel(channel)
+            if channel not in self._gen:
+                raise DeviceError("this bitstream has no ramp generator (build with RFSOC_AWG_SRDG=1)")
+            self._release(channel)
+            self._gen[channel].configure(lines, period_samples, **kwargs)
+            return self._loaded_as(channel, "ramp", 0)
+
     # ------------------------------------------------------------------ playback
     def arm(self, channel: str, trigger: str = "software", repeats: int = 1, end: str = "stop") -> dict:
         """Prepare playback of what is loaded.
@@ -162,7 +188,12 @@ class DeviceCore:
         with self._lock:
             mode = self._require_loaded(channel)
             external = trigger == "external"
-            if mode == "loop" and channel not in self._seq:
+            if mode == "ramp":
+                generator = self._gen[channel]
+                generator.arm(external_trigger=external)
+                if trigger == "immediate":
+                    generator.trigger()
+            elif mode == "loop" and channel not in self._seq:
                 if trigger != "immediate":
                     raise DeviceError("this bitstream can only start a loop immediately (no trigger input)")
                 getattr(self.controller, channel).enable()
@@ -190,7 +221,8 @@ class DeviceCore:
             mode = self._require_loaded(channel)
             if mode == "loop" and channel not in self._seq:
                 raise DeviceError("this bitstream has no software trigger for loop mode")
-            (self._ddr4 if mode == "long" else self._seq)[channel].trigger()
+            players = {"long": self._ddr4, "ramp": self._gen}.get(mode, self._seq)
+            players[channel].trigger()
             return self._channel_status(channel)
 
     def stop(self, channel: str) -> dict:
@@ -205,6 +237,37 @@ class DeviceCore:
             for channel in CHANNELS:
                 self._halt(channel)
             return self.status()
+
+    # ------------------------------------------------------------------ clocks
+    # Both stop the outputs and reprogram under one lock hold, so no client can arm an output
+    # in between.
+    def set_clock_source(self, source: str) -> None:
+        """RF clock reference: "internal", or "external" (needs 10 MHz on CLK IN)."""
+        if source not in ("internal", "external"):
+            raise ValueError('source must be "internal" or "external"')
+        with self._lock:
+            self.stop_all()
+            if source == "external":
+                self.controller.set_external_rf_clks()
+            else:
+                self.controller.set_internal_rf_clks()
+            self._tiles_initialized = False
+
+    def sync_tiles(self) -> dict:
+        """Multi-tile sync of DAC tiles 0 and 2, and of ADC tiles 0 and 2 when the bitstream has
+        it; returns the latency and offset per tile, "adc" is None without ADC sync."""
+        with self._lock:
+            self.stop_all()
+            result = {"dac": None, "adc": None}
+            if not self._tiles_initialized and hasattr(self.controller, "init_tile_sync"):
+                self.controller.init_tile_sync()
+                self._tiles_initialized = True
+            self.controller.sync_dac_tiles()            # raises on failure
+            result["dac"] = _mts_result(self.controller.xrfdc.mts_dac_config)
+            if getattr(self.controller, "has_adc_mts", False):
+                self.controller.sync_adc_tiles()
+                result["adc"] = _mts_result(self.controller.xrfdc.mts_adc_config)
+            return result
 
     # ------------------------------------------------------------------ status
     def status(self) -> dict:
@@ -224,7 +287,17 @@ class DeviceCore:
         }
         if mode is None:
             return result
-        if mode == "loop" and channel not in self._seq:
+        if mode == "ramp":
+            generator = self._gen[channel]
+            raw = generator.status()
+            for state in ("holding", "running", "done", "armed"):
+                if raw[state]:
+                    result["state"] = state
+                    break
+            if raw["stall"]:
+                result["warnings"].append("output stream stalled during playback")
+            result["ramp"] = generator.info_last
+        elif mode == "loop" and channel not in self._seq:
             result["state"] = "running" if self._legacy_running[channel] else "idle"
         elif mode in ("loop", "sequence"):
             raw = self._seq[channel].status()
@@ -280,6 +353,8 @@ class DeviceCore:
 
     def _halt(self, channel: str) -> None:
         """Stop whichever player may be driving the channel."""
+        if channel in self._gen:
+            self._gen[channel].stop(release=True)      # also hands the DAC back to the sequencer
         if channel in self._ddr4 and self._mode[channel] == "long":
             self._ddr4[channel].stop()
         if channel in self._seq:
@@ -321,6 +396,11 @@ def get_device() -> DeviceCore:
             bitfile = os.environ.get("RFSOC_BITFILE")
             _device = DeviceCore(OverlayController(bitfile=bitfile) if bitfile else OverlayController())
         return _device
+
+
+def _mts_result(config) -> dict:
+    return {"latency": [int(config.Latency[i]) for i in range(4)],
+            "offset": [int(config.Offset[i]) for i in range(4)]}
 
 
 def device_is_loaded() -> bool:

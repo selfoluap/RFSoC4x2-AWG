@@ -25,6 +25,7 @@ enum PlaybackMode {
   PLAYBACK_MODE_LOOP = 1;         // one waveform, repeating until stopped
   PLAYBACK_MODE_SEQUENCE = 2;     // equal blocks, each played `repeats` times in turn
   PLAYBACK_MODE_LONG = 3;         // long waveform from the PL DDR4
+  PLAYBACK_MODE_RAMP = 4;         // serrodyne ramp generator (loaded through the web backend for now)
 }
 
 enum OutputState {
@@ -57,6 +58,9 @@ message Capabilities {
   bool external_trigger = 4;
   bool adc = 5;
   bool analog_trigger = 6;
+  bool ramp = 7;                  // serrodyne ramp generator
+  bool ramp_repeat = 8;           // ramp end mode "repeat" (SerrodyneGen >= 1.1)
+  bool adc_all = 9;               // ADC A-D recorded at once (ADCCapture status bit 15)
 }
 
 message ChannelInfo {

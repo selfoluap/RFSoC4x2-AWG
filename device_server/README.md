@@ -12,11 +12,11 @@ from two slides of its presentation, not from its code.
 ```
 h2pcontrol experiment (lab PC)  --gRPC-->  device server (board)  -->  FPGA players
 PulseBlaster (timing master)    --TTL--->  PMOD0 pin 0            -->  starts armed outputs
-web page (any browser)          --HTTP-->  same process           -->  shows the same state
+desktop app (app/, lab PC)      --HTTP-->  same process           -->  shows the same state
 ```
 
-One process on the board owns the hardware. The gRPC service, the web backend and the status
-page all use the same device core (`firmware/device.py`), so the page shows what a script did.
+One process on the board owns the hardware. The gRPC service and the web backend (the desktop
+app's API) use the same device core (`firmware/device.py`), so the app shows what a script did.
 Notebooks on the board can still use `OverlayController` directly, but not while this server
 runs: two processes cannot share the FPGA.
 
@@ -59,7 +59,7 @@ ADC capture and the analog trigger are not in the service yet.
 1. On the board: `pip install grpcio grpcio-tools`, then `scripts/gen_protos.sh`.
 2. Start the plain server: `python -m device_server`. It listens for gRPC on port 50051 and
    serves the web backend on 127.0.0.1:8001. Without gRPC installed it starts the web backend
-   only, so the web page keeps working either way.
+   only, so the desktop app works either way.
 3. Try it with grpcui or a few lines of Python:
    ```python
    import grpc, numpy as np

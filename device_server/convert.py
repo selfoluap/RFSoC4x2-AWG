@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 CHANNEL = {1: "dac0", 2: "dac2"}
-MODE = {"none": 0, "loop": 1, "sequence": 2, "long": 3}
+MODE = {"none": 0, "loop": 1, "sequence": 2, "long": 3, "ramp": 4}
 STATE = {"idle": 1, "armed": 2, "running": 3, "holding": 4, "done": 5}
 TRIGGER = {0: "software", 1: "immediate", 2: "software", 3: "external"}
 END = {0: "stop", 1: "stop", 2: "hold", 3: "loop"}

@@ -35,7 +35,8 @@ def test_enum_numbers_match_the_proto():
         v: k for k, v in proto_enum("Channel").items() if v}
     modes = proto_enum("PlaybackMode")
     assert convert.MODE == {"none": modes["PLAYBACK_MODE_UNSPECIFIED"], "loop": modes["PLAYBACK_MODE_LOOP"],
-                            "sequence": modes["PLAYBACK_MODE_SEQUENCE"], "long": modes["PLAYBACK_MODE_LONG"]}
+                            "sequence": modes["PLAYBACK_MODE_SEQUENCE"], "long": modes["PLAYBACK_MODE_LONG"],
+                            "ramp": modes["PLAYBACK_MODE_RAMP"]}
     states = proto_enum("OutputState")
     assert convert.STATE == {name: states[f"OUTPUT_STATE_{name.upper()}"] for name in convert.STATE}
     triggers = proto_enum("TriggerSource")

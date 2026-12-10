@@ -31,7 +31,7 @@ class RfsocAwgService(Server, RfsocAwgRpcs, pb_grpc.RfsocAwgServiceServicer):
 
 
 async def main() -> None:
-    web = start_web()          # the board's status page, in this process, sharing the device
+    web = start_web()          # the web API for the desktop app, in this process, sharing the device
     try:
         await RfsocAwgService(ServerConfig.load()).start()
     finally:
