@@ -49,15 +49,15 @@ def iterate(words, line, n_beats):
     n, u = max(1, words.sweep_clocks), max(1, words.step_clocks)
     p0, f0 = (line.phase << 16) & M48, line.freq & M48
     df = line.sweep & M48                    # sign-extended to 48 bits
-    phi, f, m, sc, state, out = p0, f0, 0, 0, "run", []
+    phi, f, m, sc, h, state, out = p0, f0, 0, 0, 0, "run", []
     for _ in range(n_beats):
         out.append((phi, f))
         if state == "run":
             if m == n - 1:
                 if words.end == "loop":
                     phi, f, m, sc = p0, f0, 0, 0
-                elif words.end == "hold":
-                    state = "hold"
+                elif words.end in ("hold", "repeat"):
+                    state, h = "hold", 0
                     phi = (phi + 32 * f) & M48
                 else:
                     state = "done"
@@ -69,18 +69,22 @@ def iterate(words, line, n_beats):
                 sc += 1
             m += 1
         elif state == "hold":
-            phi = (phi + 32 * f) & M48
+            if words.end == "repeat" and h == max(1, words.hold_clocks) - 1:
+                phi, f, m, sc, state = p0, f0, 0, 0, "run"
+            else:
+                phi, h = (phi + 32 * f) & M48, h + 1
     return out
 
 
-@pytest.mark.parametrize("end", ["stop", "hold", "loop"])
+@pytest.mark.parametrize("end", ["stop", "hold", "loop", "repeat"])
 @pytest.mark.parametrize("n,u", [(1, 1), (37, 1), (50, 7), (64, 64), (23, 100)])
 def test_closed_form_equals_iteration(end, n, u):
     rng = np.random.default_rng(n * 1000 + u)
     line = sg.LineWords(freq=int(rng.integers(0, 1 << 48)),
                         sweep=int(rng.integers(-(1 << 47), 1 << 47)),
                         phase=int(rng.integers(0, 1 << 32)), amplitude=12345)
-    words = sg.Words(period=1000, sweep_clocks=n, step_clocks=u, end=end, lines=[line] * 4)
+    words = sg.Words(period=1000, sweep_clocks=n, step_clocks=u, hold_clocks=11, end=end,
+                     lines=[line] * 4)
     nb = 3 * n + 5
     ref = iterate(words, line, nb)
     phase, freq = sg._line_state(words, line, np.arange(nb))
@@ -141,6 +145,13 @@ def test_end_modes():
     assert len(set(int(x) for x in f_end)) == 1
     c = sg.expected_beats(loop, 0, 3 * n)
     assert np.array_equal(c[:n], a[:n]) and np.array_equal(c[n:2 * n], a[:n])
+    h = 13
+    repeat, info = sg.plan(lines, 100, sweep_hz=2e6, sweep_s=n * 32 / FS, end="repeat",
+                           hold_s=h * 32 / FS)
+    assert (info["hold_clocks"], repeat.hold_clocks) == (h, h)
+    d = sg.expected_beats(repeat, 0, 2 * (n + h))
+    cycle = b[:n + h]                                   # sweep, then the hold of end="hold"
+    assert np.array_equal(d[:n + h], cycle) and np.array_equal(d[n + h:], cycle)
 
 
 def test_plan_validation():
@@ -156,6 +167,10 @@ def test_plan_validation():
         sg.plan([(0.1e9, 1)], 100, sweep_hz=1e9, end="hold")   # sweep needs sweep_s
     with pytest.raises(ValueError):
         sg.plan([(0.1e9, 1)], 100, amplitude=40000, end="hold")
+    with pytest.raises(ValueError, match="hold_s"):
+        sg.plan([(0.1e9, 1)], 100, sweep_hz=1e6, sweep_s=1e-6, end="repeat")
+    with pytest.raises(ValueError, match="hold_s"):
+        sg.plan([(0.1e9, 1)], 100, sweep_hz=1e6, sweep_s=1e-6, end="hold", hold_s=1e-6)
 
 
 # ---------------------------------------------------------------------------- driver
@@ -210,3 +225,17 @@ def test_driver_rejects_missing_block():
     mmio.regs[sg.REG_ID] = 0
     with pytest.raises(sg.SerrodyneError):
         sg.SerrodyneGen("dac0", mmio)
+
+
+def test_driver_repeat_needs_version_1_1():
+    kwargs = dict(sweep_hz=1e6, sweep_s=1e-6, end="repeat", hold_s=2e-6)
+    old = sg.SerrodyneGen("dac0", FakeMMIO(), sleep=lambda s: None)
+    with pytest.raises(sg.SerrodyneError, match="needs a bitstream with SerrodyneGen >= 1.1; this one is 1.0"):
+        old.configure([(0.1e9, 1)], 100, **kwargs)
+    mmio = FakeMMIO()
+    mmio.regs[sg.REG_VERSION] = sg.VERSION_REPEAT
+    gen = sg.SerrodyneGen("dac0", mmio, sleep=lambda s: None)
+    info = gen.configure([(0.1e9, 1)], 100, **kwargs)
+    assert mmio.regs[sg.REG_HOLD_CLOCKS] == info["hold_clocks"] == round(2e-6 * sg.CLOCK_RATE)
+    gen.arm()
+    assert mmio.regs[sg.REG_CTRL] >> sg.CTRL_END_SHIFT & 3 == 3

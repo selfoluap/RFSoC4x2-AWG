@@ -1,18 +1,20 @@
 // -------------------------------------------------------------------------------------------------
 // SPDX-License-Identifier: MIT
 //
-// ADCCapture - triggered recording of one ADC input into on-chip memory.
+// ADCCapture - triggered recording of one ADC input, or of all four at once, into on-chip memory.
 //
-//   4 ADC streams (128 bit = 8 samples per beat, 307.2 MHz) -> input select
-//   -> pack 2 beats into one 256-bit word (16 samples) -> capture memory
+//   4 ADC streams (128 bit = 8 samples per beat, 307.2 MHz)
+//   one input:  input select -> pack 4 beats into one 512-bit word (32 samples) -> capture memory
+//   all inputs: one beat of each stream per word, {s3, s2, s1, s0} (8 samples of each input)
 //
 // After a trigger the block skips `delay` words, then writes `nrows` consecutive words to the
 // memory, which the processor reads back through the other memory port. The ADCs sample at
 // 4915.2 MS/s and the RFDC decimates by 2 (2457.6 MS/s), from the same reference as the DACs,
 // so a capture is coherent with playback.
 //
-// Sample-exact start: the pairing of beats into words starts at the trigger, so the first
-// recorded sample is always the first sample of the beat after the trigger cycle. (Packing in
+// Sample-exact start: the packing of beats into words starts at the trigger, so the first
+// recorded sample is always the first sample of the beat after the trigger cycle (in both modes;
+// in all-inputs mode the four streams are recorded from the same cycle). (Packing in
 // an external width converter made the start depend on the converter's free-running phase and
 // moved it by 0 or 8 samples from capture to capture.)
 //
@@ -21,13 +23,16 @@
 //   ctrl    [0] arm   [1] sw_trigger (rising edge, always accepted)
 //           [4:2] extra trigger source: 0 none, 1 external pin, 2 DAC0 playback start,
 //                 3 DAC2 playback start, 4 analog trigger (AnalogTrigger, see below)
-//           [6:5] ADC input select (stream 0..3)
-//   delay   words (16 samples, 6.51 ns) to skip between trigger and first recorded word
-//   nrows   words to record (0 or more than the memory holds = whole memory)
+//           [6:5] ADC input select (stream 0..3; 0 in all-inputs mode, its tvalid paces the record)
+//           [7]   all inputs: record the four streams at once
+//   delay   16-sample steps (2 beats, 6.51 ns) to skip between trigger and first recorded word
+//   nrows   memory words to record (0 or more than the memory holds = whole memory)
 //   status  [0] armed (waiting for a trigger)   [1] busy (delay or recording)   [2] done
-//           [30:16] words recorded
+//           [15] 1: this block has the all-inputs mode and 512-bit words
+//           [29:16] words recorded
 //
-// The ADC streams are never back-pressured (tready is constant 1).
+// The ADC streams are never back-pressured (tready is constant 1). All-inputs mode assumes the
+// four streams are valid on the same cycles (the RFDC tiles share one fabric clock).
 //
 // The block also holds the analog trigger detector (AnalogTrigger.v), which watches one of the
 // same four streams, packed into 16-sample words by a free-running packer per stream. Its `analog_trig` output is a trigger source here and for the DAC players.
@@ -35,11 +40,11 @@
 `timescale 1ns / 1ps
 
 module ADCCapture #(
-  parameter integer DWIDTH         = 256,          // memory word: 16 samples
+  parameter integer DWIDTH         = 512,          // memory word: 4 beats
   parameter integer SWIDTH         = 128,          // ADC stream beat: 8 samples
   parameter integer MEM_SIZE_BYTES = 524288
 ) (
-  (* X_INTERFACE_PARAMETER = "MASTER_TYPE BRAM_CTRL, MEM_SIZE 524288, MEM_WIDTH 256" *)
+  (* X_INTERFACE_PARAMETER = "MASTER_TYPE BRAM_CTRL, MEM_SIZE 524288, MEM_WIDTH 512" *)
   (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_A DIN" *)
   output reg  [DWIDTH-1:0]   mem_wdata,
   (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_A WE" *)
@@ -108,8 +113,10 @@ module ADCCapture #(
   // ------------------------------------------------------------ input select (registered)
   reg [SWIDTH-1:0] d_r = {SWIDTH{1'b0}};
   reg              v_r = 1'b0;
+  reg [4*SWIDTH-1:0] a_r = {4*SWIDTH{1'b0}};   // all four streams, same cycle as d_r
 
   always @(posedge axis_clk) begin
+    a_r <= {s3_axis_tdata, s2_axis_tdata, s1_axis_tdata, s0_axis_tdata};
     case (ctrl[6:5])
       2'd0:    begin d_r <= s0_axis_tdata; v_r <= s0_axis_tvalid; end
       2'd1:    begin d_r <= s1_axis_tdata; v_r <= s1_axis_tvalid; end
@@ -185,11 +192,12 @@ module ADCCapture #(
   reg [31:0]   delay_left = 32'd0;
   reg [RW:0]   rows_left  = 0;
   reg [RW:0]   wr_row     = 0;
-  // trigger-aligned packer: r_half = low beat held; word_ev = a complete word this cycle
-  reg              r_half = 1'b0;
-  reg [SWIDTH-1:0] r_lo   = {SWIDTH{1'b0}};
-  wire             word_ev = v_r && r_half;
-  wire [DWIDTH-1:0] word   = {d_r, r_lo};
+  // trigger-aligned packer: bc = beats since the trigger (mod 4), l0..l2 = beats held
+  reg [1:0]        bc = 2'd0;
+  reg [SWIDTH-1:0] l0 = {SWIDTH{1'b0}}, l1 = {SWIDTH{1'b0}}, l2 = {SWIDTH{1'b0}};
+  wire             all_in  = ctrl[7];
+  wire             word_ev = v_r && (all_in || bc == 2'd3);
+  wire [DWIDTH-1:0] word   = all_in ? a_r : {d_r, l2, l1, l0};
 
   wire [RW:0] rows_cfg = (nrows == 32'd0 || nrows > ROWS) ? ROWS[RW:0] : nrows[RW:0];
 
@@ -215,27 +223,33 @@ module ADCCapture #(
         end
 
         C_ARMED: begin
-          r_half <= 1'b0;                  // pairing starts with the beat after the trigger
+          bc <= 2'd0;                      // packing starts with the beat after the trigger
           if (trig)
             state <= (delay_left == 32'd0) ? C_REC : C_DELAY;
         end
 
-        C_DELAY: begin
+        C_DELAY: begin                     // counts 16-sample steps (2 beats) in both modes
           if (v_r) begin
-            r_lo   <= d_r;
-            r_half <= ~r_half;
-          end
-          if (word_ev) begin
-            delay_left <= delay_left - 32'd1;
-            if (delay_left == 32'd1)
-              state <= C_REC;
+            bc <= bc + 2'd1;
+            if (bc[0]) begin
+              delay_left <= delay_left - 32'd1;
+              if (delay_left == 32'd1) begin
+                state <= C_REC;
+                bc    <= 2'd0;
+              end
+            end
           end
         end
 
         C_REC: begin
           if (v_r) begin
-            r_lo   <= d_r;
-            r_half <= ~r_half;
+            bc <= bc + 2'd1;
+            case (bc)
+              2'd0:    l0 <= d_r;
+              2'd1:    l1 <= d_r;
+              2'd2:    l2 <= d_r;
+              default: ;
+            endcase
           end
           if (word_ev) begin
             mem_wdata <= word;
@@ -253,7 +267,7 @@ module ADCCapture #(
     end
   end
 
-  assign status = {{(15-RW){1'b0}}, wr_row, 13'd0,
+  assign status = {{(15-RW){1'b0}}, wr_row, 1'b1, 12'd0,
                    (state == C_DONE), (state == C_DELAY || state == C_REC), (state == C_ARMED)};
 
   // mem_rdata is unused: this port only writes

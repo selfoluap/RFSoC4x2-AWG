@@ -63,6 +63,9 @@ def cases():
     yield "run-in, then sweep and hold", dict(
         lines=[(0.5e9, 1), (-0.9e9, 2)], period_samples=200, sweep_hz=3e6, sweep_s=100 * CLK,
         end="hold", run_in=True), 120, False, 4
+    yield "sweep 20, hold 13, repeat (3 cycles)", dict(
+        lines=[(0.6e9, 2), (-1.2e9, 1)], period_samples=96, sweep_hz=4e6, sweep_s=20 * CLK,
+        end="repeat", hold_s=13 * CLK), 3 * 33 + 5, True, 6
 
 
 def main(out_dir):

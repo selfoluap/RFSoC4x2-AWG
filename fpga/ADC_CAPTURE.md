@@ -1,7 +1,7 @@
 # ADC capture, spectrum, live view and analog trigger
 
 Records one of the four ADC inputs into on-chip memory on a trigger, turns a capture into a
-spectrum in Python, shows both live in the web app, and can trigger on the ADC signal itself.
+spectrum in Python, shows both live in the desktop app, and can trigger on the ADC signal itself.
 
 **Status: logic verified on a register-transfer model, not yet simulated in an HDL simulator,
 not yet built in Vivado, not yet run on a board.**
@@ -10,19 +10,19 @@ not yet built in Vivado, not yet run on a board.**
 
 | Property | Value |
 | --- | --- |
-| Inputs | ADC A to D, one recorded at a time (selected per capture) |
-| Sample rate | 4915.2 MS/s, 14-bit: exactly half the DAC rate, same reference |
-| Frequency range | DC to 2457.6 MHz; higher frequencies fold back (a tone at f shows at 4915.2 MHz - f) |
-| Record length | up to 262,144 samples = 53.3 us (16 UltraRAM) |
+| Inputs | ADC A to D: one at a time, or all four at once, sample-aligned (`adc="all"`) |
+| Sample rate | 2457.6 MS/s (4915.2 MS/s ADC, decimated by 2 in the RFDC), 14-bit: exactly a quarter of the DAC rate, same reference |
+| Frequency range | DC to 1228.8 MHz; higher frequencies fold back (a tone at f shows at 2457.6 MHz - f) |
+| Record length | one input: up to 262,144 samples = 106.7 us; all four: up to 65,536 samples = 26.7 us each (16 UltraRAM either way) |
 | Trigger | software, PMOD0 pin 0, the start of DAC0 / DAC2 sequence playback, or the analog trigger |
-| Trigger delay | 0 to about 14 s in steps of 3.26 ns, to place the window anywhere in a long sequence |
+| Trigger delay | 0 to about 28 s in steps of 6.51 ns, to place the window anywhere in a long sequence |
 | Spectrum | computed in Python from a capture: Hann window, averaged, in dBFS; 75 kHz bins at 65,536 points |
 
 The ADC inputs of the RFSoC 4x2 are coupled through on-board baluns, so they show RF, not DC or
 slow levels. Check the low-frequency cutoff in the board manual.
 
 With a cable from a DAC output to an ADC input this gives a self-test of the players without a
-scope: trigger the capture on playback start, set the delay, and look at any 53 us window of
+scope: trigger the capture on playback start, set the delay, and look at any 107 us window of
 the output up to 2.46 GHz.
 
 ## Use
@@ -37,7 +37,7 @@ adc = ol.adc                                  # None when the bitstream has no A
 samples = adc.capture("A")                    # 262,144 samples now, as int16
 freqs, level_dbfs = spectrum(samples)         # averaged spectrum, 0 dBFS = full-scale sine
 
-# 53 us window, 2 ms into a Doppler staircase on DAC0, started by the same trigger
+# 107 us window, 2 ms into a Doppler staircase on DAC0, started by the same trigger
 adc.arm("A", trigger="dac0", delay_s=2e-3)
 ol.seq["dac0"].arm(repeats=168, external_trigger=True)
 window = adc.read(timeout=10)
@@ -58,7 +58,7 @@ the digital PMOD pin.
 
 | Property | Value |
 | --- | --- |
-| Time resolution | one 16-sample word, 3.26 ns |
+| Time resolution | one 16-sample word, 6.51 ns |
 | Detection delay | fixed: 3 clock cycles (9.8 ns) inside the FPGA, plus the ADC's own delay (to be measured) |
 | Hysteresis | separate "off" threshold; default half the threshold in envelope mode |
 | Release time | 0 to 213 us; bridges the zero crossings of a slow carrier (default 26 ns) |
@@ -70,8 +70,8 @@ What it triggers:
 - **DAC players:** the players' trigger input becomes "PMOD pin OR analog trigger", so a player
   armed with `external_trigger=True` starts on either. The analog trigger is silent unless it
   is enabled.
-- **Live view:** "On signal" in the web panel starts every record at the trigger, so the time
-  trace stands still (to within one word, 3.26 ns); without a signal it falls back to
+- **Live view:** "analog" trigger mode in the desktop app starts every record at the trigger, so the time
+  trace stands still (to within one word, 6.51 ns); without a signal it falls back to
   untriggered after 50 ms, like an oscilloscope's auto mode.
 
 ```python
@@ -85,63 +85,59 @@ The ADC inputs are AC-coupled, so a slow level change (a photodiode's DC level) 
 the detector; an RF burst or a fast edge does.
 
 State: 8 logic tests on the detector model, 5 driver tests running the detector and capture
-models together, 2 live-view tests. The Verilog (`src/rtl/AnalogTrigger.v`, testbench
+models together, the live-view analog-trigger tests. The Verilog (`src/rtl/AnalogTrigger.v`, testbench
 `../hdl/tb_AnalogTrigger.v`) is not compiled or simulated; expected last line of the testbench:
 `PASS: analog trigger tests, no errors`. Compile it together with the capture block:
 `iverilog -g2012 -o tb_adc hdl/tb_ADCCapture.v fpga/src/rtl/ADCCapture.v fpga/src/rtl/AnalogTrigger.v`.
 
-## Live view in the web app
+## Live view (desktop app)
 
-The web app has a "Live view" panel: a spectrum and a time trace of one ADC input that update
-continuously, with no manual triggering.
+The desktop app (`app/`, Scope view) shows one ADC input continuously: time trace, spectrum
+(FFT size 1,024 to 65,536, averaging over up to 256 frames, max hold) or spectrogram
+(frequency over time within one record). The web app no longer has a live panel.
 
-| Control | Options |
-| --- | --- |
-| Input | ADC A to D |
-| FFT size | 1,024 to 65,536 points (4.8 MHz down to 75 kHz per bin) |
-| Averaging | off, or a running average over 2 to 64 frames |
-| Max hold | keeps the highest level seen per frequency; "Clear" restarts it |
-| Frames per second | 5 to 30 requested; the readout shows the rate achieved |
+How it works (software only, no FPGA change):
 
-Readouts: peak frequency and level, total level with a clipping warning, resolution, and the
-achieved frame rate.
-
-How it works (stage 1, software only, no FPGA change):
-
-- The browser opens a WebSocket to `/api/adc/live`. For each frame the backend re-arms the
-  capture, triggers it itself, reads a short record, computes the spectrum and sends about
-  10 kB of JSON. The browser draws it on a canvas.
-- The board only captures while a browser has the panel open and running.
+- The app opens a WebSocket to `/adc/live` and sends the input, record length (1,024 samples up
+  to the capture memory), frame rate (0.5 to 30 fps) and trigger mode. For each frame the
+  backend re-arms the capture, triggers it itself, reads the record and sends a JSON header
+  followed by the raw int16 samples as one binary message (128 kB for 65,536 samples).
+- All spectra are computed in the app (`app/src/dsp.rs`), the same way for live frames and
+  single captures: segments of the FFT size, mean removed, Hann window, power averaged across
+  segments. The scaling matches `spectrum()` above, checked by a test against numpy's numbers.
+- The board only captures while a client is connected and running.
 - The live view and other captures share the one capture memory through a lock in the backend.
-- Each frame is a snapshot of at most 53 us, so the ADC is watched for well under 1 % of the
-  time: good for continuous or repeating signals, rare events are usually missed. Averaging and
-  max hold in the FPGA (stage 2) would raise that.
-- In "Free run" the time trace does not stand still. "On signal" uses the analog trigger
-  for that and draws the threshold on the trace.
+- Each frame is a snapshot of at most 107 us, so the ADC is watched for well under 1 % of the
+  time: good for continuous or repeating signals, rare events are usually missed.
+- In "free" trigger mode the time trace does not stand still; "analog" starts every record at
+  the analog trigger.
 
-Deploying it: rebuild the frontend (`npm run build`), re-run `scripts/deploy_frontend.sh`, and
-re-run `scripts/install_frontend_nginx.sh` once, because the nginx site now forwards WebSocket
-upgrades. Restart the backend service.
+State: the frame builder and connection loop pass 8 tests off the board; the app's DSP, the
+frame parsing and a headless draw of every view pass `cargo test`. **Not yet run** on the board.
 
-State: the frame builder and the connection loop pass 12 tests off the board, and the plotting
-code was rendered in a headless browser with a frame from the backend. **Not yet run:** the
-FastAPI endpoint itself, the React panel in a real build, and the whole chain on the board. The
-frame rate on the board's ARM cores is not measured; computing a frame took 0.5 to 5 ms on a
-desktop CPU, depending on FFT size.
-
-Files: `backend/services/live.py`, `/adc/info` and `/adc/live` in `backend/backend.py`,
-`frontend/src/components/LiveAdcPanel.tsx`, `frontend/src/live/`, `deploy/nginx/rfsoc-awg.conf`.
+Files: `backend/services/live.py`, `/adc/live` in `backend/backend.py`,
+`app/src/backend.rs` (client), `app/src/dsp.rs`, `app/src/main.rs` (Scope view).
 
 ## How it works
 
 ```
-RFDC ADC stream (8 samples, 614.4 MHz) -> 16 samples per word -> 307.2 MHz --+
+RFDC ADC stream (8 samples per beat, 307.2 MHz) ------------------------------+
                                                     (one chain per ADC)      +-> input select
                                                                              -> ADCCapture -> memory -> PS
 ```
 
-After the trigger, `ADCCapture` skips `delay` words and writes the next `nrows` words to the
-memory. The processor reads them through the memory's other port. The ADC streams are never
+After the trigger, `ADCCapture` skips `delay` x 16 samples and writes the next `nrows` 512-bit
+words to the memory: four consecutive beats of one input (32 samples), or with "all" one beat of
+each input (8 samples each, stream 0 in the lowest bits). Both modes start on the same beat after
+the trigger. "All" assumes the four streams are valid on the same cycles (they share a tile
+clock); stream 0's valid paces the record.
+
+Registers (GPIO): `ctrl` [0] arm, [1] software trigger, [4:2] trigger source, [6:5] input,
+[7] all inputs. `status` [0] armed, [1] busy, [2] done, [15] all-inputs mode available (0 on older
+bitstreams, which the driver reports as `has_all = False`), [29:16] words written. `delay` in
+16-sample steps (6.51 ns). `nrows` in 512-bit words (older bitstreams: 256-bit words).
+
+The The processor reads them through the memory's other port. The ADC streams are never
 stalled, and gaps in the stream's valid signal lose no samples.
 
 ## Files
@@ -190,14 +186,15 @@ Points to check on the first run:
 - **Sample order.** A captured sine should be smooth; a sawtooth pattern every 8 or 16 samples
   means the word packing is reversed somewhere.
 - **Timing at 614.4 MHz** for the four width converters.
-- **Alignment to playback.** The ADC tiles are not in the multi-tile sync, so the delay between
-  DAC output and capture is fixed within a power cycle but can change by a few samples between
-  power cycles.
+- **Alignment to playback.** Bitstreams from 2026-12-05 put ADC tiles 0 and 2 in the multi-tile
+  sync too (`/device/sync_tiles`), from the same SYSREF as the DACs, so after a sync the delay
+  between DAC output and capture should not change between power cycles. Older bitstreams sync
+  only the DACs: the delay is fixed within a power cycle but can change by a few samples.
 
 ## Limits of this first version
 
-- One input per capture; no simultaneous multi-channel recording.
-- 53 us at full rate. Longer windows need decimation or recording into the DDR4.
+- Recording all four inputs at once quarters the record length (65,536 samples each).
+- 107 us per capture. Longer windows need more decimation or recording into the DDR4.
 - The spectrum is computed on the processor, a few updates per second at best; no live FFT in
-  the FPGA, and not yet in the web app.
+  the FPGA, and not yet in the desktop app.
 - No pre-trigger samples.

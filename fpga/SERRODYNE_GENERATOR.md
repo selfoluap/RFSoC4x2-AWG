@@ -52,6 +52,7 @@ period T:  |-- seg 0: line 0 --|------ seg 1: line 1 ------|---- seg 2: line 2 -
   ```
   idle (0 V) -> arm -> [run-in: start frequencies, no sweep] -> trigger -> sweep for N clocks
              -> stop (0 V) | hold (keep final frequencies) | loop (start again)
+             | repeat (keep final frequencies for H clocks, then start again; version 1.1)
   ```
 
   The trigger is the software trigger bit or a rising edge on PMOD0 pin 0, the same pin the
@@ -99,7 +100,7 @@ Prototype results (`proto.py`, numpy, same integer arithmetic):
 
 | Offset | Name | Bits |
 |---|---|---|
-| 0x00 | CTRL | [0] arm  [1] sw_trigger (rising edge)  [2] ext_trig_en  [4:3] end mode (0 stop, 1 hold, 2 loop)  [5] select (1 = generator drives the DAC, change only while idle)  [6] run-in |
+| 0x00 | CTRL | [0] arm  [1] sw_trigger (rising edge)  [2] ext_trig_en  [4:3] end mode (0 stop, 1 hold, 2 loop, 3 repeat)  [5] select (1 = generator drives the DAC, change only while idle)  [6] run-in |
 | 0x04 | STATUS | [0] armed  [1] running  [2] done  [3] holding  [4] stall (sticky)  [5] selected |
 | 0x08 | PERIOD | [15:0] T in samples |
 | 0x0C | SEG01 | [15:0] end of segment 0  [31:16] end of segment 1 (samples, cumulative) |
@@ -107,7 +108,8 @@ Prototype results (`proto.py`, numpy, same integer arithmetic):
 | 0x14 | SWEEP_CLOCKS | sweep length in 307.2 MHz clocks |
 | 0x18 | STEP_CLOCKS | frequency update interval U (0 or 1 = continuous) |
 | 0x1C | ID | read-only 0x53524447 ("SRDG"), lets the driver detect the block |
-| 0x20 | VERSION | read-only |
+| 0x20 | VERSION | read-only: 0x00010000 = 1.0, 0x00010100 = 1.1 (adds repeat and HOLD_CLOCKS) |
+| 0x24 | HOLD_CLOCKS | repeat: hold length H in 307.2 MHz clocks (0 counts as 1); 1.1 and later |
 | 0x40 + 0x20 k | LINE k FREQ_LO | F_k [31:0] |
 | 0x44 + 0x20 k | LINE k FREQ_HI | F_k [47:32] |
 | 0x48 + 0x20 k | LINE k SWEEP_LO | dF_k [31:0] |
@@ -153,7 +155,7 @@ gen.configure(
     period_samples=1952,                 # gating period: sidebands at fs / period
     sweep_hz=604.3e6, sweep_s=4.003e-3,  # all lines move together; a list gives one per line
     amplitude=30000,                     # or one per line
-    end="stop",                          # "stop" | "hold" | "loop"
+    end="stop",                          # "stop" | "hold" | "loop" | "repeat" (+ hold_s=...)
     step_s=None,                         # None = continuous; e.g. 33.4e-6 = staircase steps
     run_in=False,
 )
@@ -224,4 +226,4 @@ parameters in a later step.
 - 4 lines per channel (3 used today); 8 would roughly double the lane multiplexers.
 - One sweep rate per line, set equal by default.
 - Idle output is 0 V; run-in is an option.
-- End modes stop, hold and loop, as in the sequencer.
+- End modes stop, hold and loop, as in the sequencer, plus repeat (sweep, hold, again).

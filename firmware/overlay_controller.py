@@ -27,6 +27,10 @@ def _find_default_bitfile():
 DEFAULT_BITFILE = _find_default_bitfile()
 ACTIVE_DAC_TILES = 0b0101
 DAC_REF_TILE = 2
+ACTIVE_ADC_TILES = 0b0101
+ADC_REF_TILE = 2
+# clock wizard (clocktree/clkwiz) AXI registers, PG065
+CLOCKWIZARD_RESET, CLOCKWIZARD_STATUS, CLOCKWIZARD_RESET_TOKEN = 0x0000, 0x0004, 0x000A
 MTS_TARGET_LATENCY_AUTO = -1
 
 
@@ -211,6 +215,41 @@ class OverlayController(Overlay):
         self.xrfdc.mts_dac_config.SysRef_Enable = 1
         self.xrfdc.mts_dac_config.Target_Latency = target_latency
         return self.xrfdc.mts_dac()
+
+    @property
+    def has_adc_mts(self):
+        """Whether the bitstream enables multi-tile sync on the ADC tiles (builds from 2026-12-05)."""
+        return str(self._rfdc_parameter("C_ADC0_Multi_Tile_Sync")).lower() == "true"
+
+    def sync_adc_tiles(self, target_latency=MTS_TARGET_LATENCY_AUTO):
+        """Configure RFDC multi-tile synchronization for the active ADC tiles."""
+        self.xrfdc.mts_adc_config.Tiles = ACTIVE_ADC_TILES
+        self.xrfdc.mts_adc_config.RefTile = ADC_REF_TILE
+        self.xrfdc.mts_adc_config.SysRef_Enable = 1
+        self.xrfdc.mts_adc_config.Target_Latency = target_latency
+        return self.xrfdc.mts_adc()
+
+    def init_tile_sync(self):
+        """Once after loading or a clock change, before the first sync: a first sync, then restart
+        the fabric clocks (MMCM reset) and the tiles, as Xilinx RFSoC-MTS ``init_tile_sync`` does.
+        Without it the first sync after a load lands elsewhere than the later ones."""
+        adc = self.has_adc_mts
+        for config in (self.xrfdc.mts_dac_config, self.xrfdc.mts_adc_config) if adc else (self.xrfdc.mts_dac_config,):
+            config.Tiles = 0b0001                        # as in RFSoC-MTS: one tile first
+            config.SysRef_Enable = 1
+            config.Target_Latency = MTS_TARGET_LATENCY_AUTO
+        self.xrfdc.mts_dac()
+        if adc:
+            self.xrfdc.mts_adc()
+        self.clocktree.clkwiz.write(CLOCKWIZARD_RESET, CLOCKWIZARD_RESET_TOKEN)
+        time.sleep(0.1)
+        if self.clocktree.clkwiz.read(CLOCKWIZARD_STATUS) & 1 != 1:
+            raise RuntimeError("the fabric clock MMCM did not lock again after its reset")
+        for n in range(4):
+            if ACTIVE_DAC_TILES >> n & 1:
+                self.xrfdc.dac_tiles[n].Reset()
+            if adc and ACTIVE_ADC_TILES >> n & 1:
+                self.xrfdc.adc_tiles[n].SetupFIFOBoth(0)  # restarts the MTS engine; the next sync enables the FIFOs
 
     def dac_mts_info(self):
         """Return the current DAC MTS configuration fields."""

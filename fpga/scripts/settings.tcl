@@ -18,6 +18,7 @@ set ::cfg(pynq_name) "rfsocawg"
 
 set ::cfg(rtl_files) [list \
     [file join $::cfg(repo_root) src rtl DACRAMstreamer.v] \
+    [file join $::cfg(repo_root) src rtl SysrefCapture.v] \
 ]
 set ::cfg(xdc_file) [file join $::cfg(repo_root) src constraints bd.xdc]
 set ::cfg(bd_tcl_file) [file join $::cfg(repo_root) src bd bd_bd.tcl]

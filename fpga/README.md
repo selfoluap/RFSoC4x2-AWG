@@ -97,6 +97,27 @@ The completed local reference run was fully routed with 0 routing errors, and me
 
 Use your newly generated reports as the source of truth for a fresh build.
 
+## Multi-tile sync (SYSREF)
+
+`src/rtl/SysrefCapture.v` feeds the converter's `user_sysref_dac` and `user_sysref_adc`:
+PL_SYSREF is captured on PL_CLK, then re-registered on the DAC fabric clock (614.4 MHz) and on
+the ADC fabric clock (307.2 MHz) as timed paths. ADC tiles 0 and 2 have multi-tile sync enabled
+(`add_adc_capture.tcl`); DACs and ADCs are synced by separate calls (`mts_dac`, `mts_adc`) from
+the same SYSREF, which `DeviceCore.sync_tiles` runs one after the other.
+
+Bitstreams up to 2026-12-04 synced only the DACs and used an `xpm_cdc_single` for their SYSREF;
+its built-in false path left the PL_CLK -> 614.4 MHz transfer untimed. Measured on the board, DAC A
+and DAC B ended up 16 samples (1.63 ns) apart after most syncs, aligned after the others, while
+MTS always reported latency 288 on both tiles. Check a new build with two loopback cables: same
+sine on both DACs, each capture triggered by its own DAC's start (`fire`), the start times must
+agree after every sync.
+
+Result with the bitstream of 2026-12-08 (`scripts/hw_mts_test.py`, 3 x 20 syncs): DAC B - DAC A
+stays at -1.729 ns within 2 ps, once `DeviceCore.sync_tiles` runs `init_tile_sync` (first sync,
+MMCM reset, tile reset, as Xilinx RFSoC-MTS does) before the first sync after a load. Without it
+the difference took one of two values 3.26 ns apart. Both outputs still move together by one
+614.4 MHz cycle (1.63 ns) against the capture from sync to sync.
+
 ## Optional: PL DDR4 long-waveform player
 
 Building with `RFSOC_AWG_DDR4=1` in the environment adds the PL DDR4 controller and a DDR4 player
@@ -112,5 +133,5 @@ memory. Off by default, not yet built or tested on hardware. See [SEQUENCER.md](
 ## Optional: ADC capture and spectrum
 
 Building with `RFSOC_AWG_SEQ=1 RFSOC_AWG_ADC=1` enables the four ADCs and adds a triggered
-capture memory (262,144 samples at 4915.2 MS/s) with a Python spectrum function. Off by default,
+capture memory (262,144 samples at 2457.6 MS/s) with a Python spectrum function. Off by default,
 not yet built or tested on hardware. See [ADC_CAPTURE.md](ADC_CAPTURE.md).

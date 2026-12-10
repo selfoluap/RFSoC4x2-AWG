@@ -7,8 +7,9 @@
 //            fpga/src/rtl/AnalogTrigger.v && vvp tb_adc
 //
 // Stream s carries the 128-bit beat {s, n} for its n-th valid beat, with random gaps (or none,
-// like the RFDC). Every word written to the memory port must hold two consecutive beats of the
-// selected stream, low half first, and continue the count without a skip.
+// like the RFDC). Every word written to the memory port must hold four consecutive beats of the
+// selected stream, lowest lane first, and continue the count without a skip. In all-inputs mode
+// lane s must hold stream s, all four lanes the same beat (the counters are restarted together).
 // Sample-exact start: with gap-free streams and a synchronous trigger (DAC0 start), the first
 // recorded beat must be the same number of beats after the trigger for every trigger phase.
 // The same scenarios run on the Python model in tests/test_adc_capture_model.py.
@@ -30,6 +31,7 @@ module tb_ADCCapture;
   reg          gaps = 1'b1;
   reg          tv [0:3];
   reg  [31:0]  n  [0:3];
+  reg          restart = 1'b0;                 // all counters back to 0 together
   integer s;
 
   initial for (s = 0; s < 4; s = s + 1) begin td[s] = 128'd0; tv[s] = 1'b0; n[s] = 32'd0; end
@@ -39,19 +41,19 @@ module tb_ADCCapture;
       if (!gaps || $urandom % 4 != 0) begin
         tv[s] <= 1'b1;
         td[s] <= {88'd0, s[7:0], n[s]};
-        n[s]  <= n[s] + 32'd1;
+        n[s]  <= restart ? 32'd0 : n[s] + 32'd1;
       end else begin
         tv[s] <= 1'b0;
         td[s] <= {128{1'b1}};
       end
     end
 
-  wire [255:0] wdata;
-  wire [31:0]  we;
+  wire [511:0] wdata;
+  wire [63:0]  we;
   wire [31:0]  addr;
 
   ADCCapture uut (
-    .mem_wdata (wdata), .mem_we (we), .mem_en (), .mem_rdata (256'd0), .mem_addr (addr),
+    .mem_wdata (wdata), .mem_we (we), .mem_en (), .mem_rdata (512'd0), .mem_addr (addr),
     .mem_clk (), .mem_rst (),
     .axis_clk (clk), .axis_aresetn (aresetn),
     .s0_axis_tdata (td[0]), .s0_axis_tvalid (tv[0]), .s0_axis_tready (),
@@ -70,22 +72,27 @@ module tb_ADCCapture;
   reg [31:0] first_n, prev_n;
   reg [7:0]  want_adc;
 
+  reg        all_mode = 1'b0;
+  integer    k;
+
   always @(posedge clk)
-    if (we != 32'd0) begin
-      if (we !== 32'hFFFFFFFF || addr !== written * 32) begin
+    if (we != 64'd0) begin
+      if (we !== {64{1'b1}} || addr !== written * 64) begin
         errors = errors + 1; $display("ERROR: bad write strobe or address %h at %0t", addr, $time);
       end
-      if (wdata[39:32] !== want_adc || wdata[167:160] !== want_adc) begin
-        errors = errors + 1; $display("ERROR: word from stream %0d/%0d, expected %0d", wdata[39:32], wdata[167:160], want_adc);
-      end
-      if (wdata[159:128] !== wdata[31:0] + 1) begin
-        errors = errors + 1; $display("ERROR: halves %0d, %0d are not consecutive beats", wdata[31:0], wdata[159:128]);
+      for (k = 0; k < 4; k = k + 1) begin
+        if (wdata[128*k+32 +: 8] !== (all_mode ? k[7:0] : want_adc)) begin
+          errors = errors + 1; $display("ERROR: lane %0d from stream %0d", k, wdata[128*k+32 +: 8]);
+        end
+        if (wdata[128*k +: 32] !== wdata[31:0] + (all_mode ? 0 : k)) begin
+          errors = errors + 1; $display("ERROR: lane %0d holds beat %0d, lane 0 beat %0d", k, wdata[128*k +: 32], wdata[31:0]);
+        end
       end
       if (written == 0) first_n = wdata[31:0];
       else if (wdata[31:0] !== prev_n + 1) begin
         errors = errors + 1; $display("ERROR: skipped from %0d to %0d", prev_n, wdata[31:0]);
       end
-      prev_n = wdata[159:128];
+      prev_n = all_mode ? wdata[31:0] : wdata[415:384];
       written = written + 1;
     end
 
@@ -101,7 +108,7 @@ module tb_ADCCapture;
       repeat (6) @(posedge clk);
       written = 0; want_adc = {6'd0, adc};
       nrows = rows; delay = dly;
-      ctrl = (adc << 5) | (source << 2);
+      ctrl = (adc << 5) | (source << 2) | (all_mode << 7);
       repeat (3) @(posedge clk);
       ctrl[0] = 1'b1;
       wait (status[0]);
@@ -116,14 +123,14 @@ module tb_ADCCapture;
       wait (status[2]);
       repeat (4) @(posedge clk);
       ext_trigger = 1'b0; dac0_status = 32'd0;
-      if (written != rows || status[30:16] != rows) begin
-        errors = errors + 1; $display("ERROR: %0d words written, status says %0d, expected %0d", written, status[30:16], rows);
+      if (written != rows || status[29:16] != rows || !status[15]) begin
+        errors = errors + 1; $display("ERROR: %0d words written, status says %0d, expected %0d", written, status[29:16], rows);
       end
       if (first_n - n_at_trigger < 2 * dly || first_n - n_at_trigger > 2 * dly + 24) begin
         errors = errors + 1; $display("ERROR: first beat %0d beats after the trigger, delay was %0d words", first_n - n_at_trigger, dly);
       end
       last_offset = first_n - n_at_trigger;
-      $display("  adc %0d, %0d words, delay %0d, source %0d: ok so far (%0d errors)", adc, rows, dly, source, errors);
+      $display("  %s %0d, %0d words, delay %0d, source %0d: ok so far (%0d errors)", all_mode ? "all, pace" : "adc", adc, rows, dly, source, errors);
     end
   endtask
 
@@ -136,7 +143,7 @@ module tb_ADCCapture;
     run(2'd2, 300, 500, 3'd0);
     run(2'd3, 64, 0, 3'd1);
     run(2'd0, 64, 7, 3'd2);
-    run(2'd1, 16384, 0, 3'd0);
+    run(2'd1, 8192, 0, 3'd0);
     // sample-exact start
     gaps = 1'b0;
     repeat (10) @(posedge clk);
@@ -160,6 +167,19 @@ module tb_ADCCapture;
           $display("ERROR: with delay 5 words: %0d beats, expected %0d", last_offset, ref_offset + 10);
         end
       end
+      // all four inputs at once: same first beat as one input, every lane aligned
+      restart = 1'b1; @(posedge clk); restart = 1'b0;
+      all_mode = 1'b1;
+      for (k = 0; k < 8; k = k + 1) begin
+        repeat (k) @(posedge clk);
+        run(2'd0, 40, (k % 2) * 3, 3'd2);
+        if (last_offset != ref_offset + (k % 2) * 6) begin
+          errors = errors + 1;
+          $display("ERROR: all inputs: first beat %0d beats after the trigger, expected %0d", last_offset, ref_offset + (k % 2) * 6);
+        end
+      end
+      run(2'd0, 8192, 0, 3'd0);
+      $display("  all inputs: four aligned lanes, first beat %0d beats after the trigger", ref_offset);
     end
     if (errors == 0) $display("PASS: capture tests, no errors");
     else $display("FAIL: %0d errors", errors);

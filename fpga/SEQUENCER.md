@@ -44,7 +44,7 @@ blocks. The DDR4 player plays arbitrary waveforms (0.25 s at full rate, one chan
 
 `DACSeqStreamer` replaces `DACRAMstreamer` under the same cell name. With sequence mode off it
 behaves like the old player: `enable` loops the first `numSamples` samples immediately. The
-existing `ol.dac0` / `ol.dac2` API, notebooks and web app keep working, with one difference:
+existing `ol.dac0` / `ol.dac2` API, notebooks and the desktop app keep working, with one difference:
 the larger memory holds 262,144 samples but the legacy length register is 18 bits, so the legacy
 API cannot loop a waveform of exactly 262,144 samples. Use `ol.seq[...]` for that.
 

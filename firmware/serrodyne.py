@@ -8,6 +8,7 @@ linearly (or in steps) after the trigger:
 
     idle (0 V) -> arm -> [run-in: start frequencies] -> trigger -> sweep for N clocks
                -> stop (0 V) | hold (final frequencies) | loop (start again)
+               | repeat (final frequencies for hold_s, then start again)
 
 ``expected()`` reproduces the FPGA's integer arithmetic bit for bit, so the exact output can be
 predicted: for tests, and to check headroom before a filter.
@@ -32,6 +33,7 @@ MIN_PERIOD, MAX_PERIOD = 32, 65535
 MAX_AMPLITUDE = 32767
 MAX_COUNT = (1 << 32) - 1
 ID_VALUE = 0x53524447                        # "SRDG"
+VERSION_REPEAT = 0x00010100                  # 1.1: end="repeat" and HOLD_CLOCKS
 
 # registers (byte offsets)
 REG_CTRL = 0x00
@@ -43,6 +45,7 @@ REG_SWEEP_CLOCKS = 0x14
 REG_STEP_CLOCKS = 0x18
 REG_ID = 0x1C
 REG_VERSION = 0x20
+REG_HOLD_CLOCKS = 0x24                       # from VERSION_REPEAT on
 REG_LINE_BASE = 0x40
 REG_LINE_STRIDE = 0x20
 LINE_FREQ_LO, LINE_FREQ_HI, LINE_SWEEP_LO, LINE_SWEEP_HI = 0x00, 0x04, 0x08, 0x0C
@@ -54,7 +57,7 @@ CTRL_EXT_TRIG_EN = 1 << 2
 CTRL_END_SHIFT = 3
 CTRL_SELECT = 1 << 5
 CTRL_RUN_IN = 1 << 6
-END_MODES = {"stop": 0, "hold": 1, "loop": 2}
+END_MODES = {"stop": 0, "hold": 1, "loop": 2, "repeat": 3}
 STATUS_BITS = {"armed": 0, "running": 1, "done": 2, "holding": 3, "stall": 4, "selected": 5}
 
 _M27 = (1 << 27) - 1
@@ -83,6 +86,7 @@ class Words:
     seg_ends: tuple = (MIN_PERIOD,) * 3      # end of segments 0, 1, 2 (segment 3 ends at T)
     sweep_clocks: int = 1                    # N
     step_clocks: int = 1                     # U: frequencies change every U clocks
+    hold_clocks: int = 0                     # H: hold of end="repeat" (else unused)
     end: str = "stop"
     run_in: bool = False
     lines: list = field(default_factory=lambda: [LineWords() for _ in range(N_LINES)])
@@ -124,13 +128,11 @@ def _line_state(words: Words, line: LineWords, beats: np.ndarray):
     U-th clock, as long as the sweep has not reached its last clock N-1. Closed form:
         F(m)   = F0 + dF * floor(min(m, N-1) / U)
         phi(m) = P + 32 * sum_{j<m} F(j)
-    "loop" restarts both at m = N.
+    "loop" restarts both at m = N, "repeat" at m = N + H.
     """
     n = max(1, words.sweep_clocks)
     u = max(1, words.step_clocks)
-    m = np.asarray(beats, dtype=np.int64)
-    if words.end == "loop":
-        m = m % n
+    m = _cycle_beats(words, beats)
     f0 = np.uint64(line.freq & _M48)
     df = np.uint64(line.sweep & _M64)                    # sign-extended two's complement
     with np.errstate(over="ignore"):
@@ -147,13 +149,24 @@ def _line_state(words: Words, line: LineWords, beats: np.ndarray):
     return phase, freq
 
 
+def _cycle_beats(words: Words, beats) -> np.ndarray:
+    """Beats since the last (re)start: "loop" restarts after N clocks, "repeat" after N + H."""
+    m = np.asarray(beats, dtype=np.int64)
+    n = max(1, words.sweep_clocks)
+    if words.end == "loop":
+        return m % n
+    if words.end == "repeat":
+        return m % (n + max(1, words.hold_clocks))
+    return m
+
+
 def expected_beats(words: Words, start_beat: int, n_beats: int) -> np.ndarray:
     """Output samples for beats start_beat .. start_beat+n_beats-1 after the trigger, shape
     (n_beats, 32), int16. Beat 0 is the first beat of the sweep."""
     beats = np.arange(int(start_beat), int(start_beat) + int(n_beats), dtype=np.int64)
     period = max(MIN_PERIOD, int(words.period))
     n = max(1, words.sweep_clocks)
-    m = beats % n if words.end == "loop" else beats
+    m = _cycle_beats(words, beats)
     lanes = np.arange(LANES, dtype=np.int64)
     pos = ((m * LANES) % period)[:, None] + lanes[None, :]
     pos = np.where(pos >= period, pos - period, pos)
@@ -198,6 +211,7 @@ def plan(
     step_s: float | None = None,
     run_in: bool = False,
     phases=None,
+    hold_s: float | None = None,
 ) -> tuple[Words, dict]:
     """Register words for a serrodyne pattern with a linear Doppler sweep.
 
@@ -206,6 +220,7 @@ def plan(
     ``sweep_hz``: change of every line's frequency over the sweep (a list gives one per line).
     ``sweep_s``: sweep duration. None means a static pattern, played until stop() (end="hold").
     ``step_s``: None for a continuous sweep, or the duration of each step for a staircase.
+    ``hold_s``: end="repeat" only: how long the final frequencies play before the sweep restarts.
     ``amplitude``: DAC codes, 0 .. 32767 (a list gives one per line).
     ``phases``: start phase of each line in cycles. By default each segment starts at phase 0 in
     the first period, as ``signals.serrodyne`` does, and a 0 Hz line sits at 0 V.
@@ -253,12 +268,22 @@ def plan(
         if not 1 <= u_clocks <= MAX_COUNT:
             raise ValueError("step_s out of range")
     updates = (n_clocks - 1) // u_clocks
+    h_clocks = 0
+    if end == "repeat":
+        if sweep_s is None or hold_s is None:
+            raise ValueError('end="repeat" needs sweep_s and hold_s')
+        h_clocks = int(round(float(hold_s) * CLOCK_RATE))
+        if not 1 <= h_clocks <= MAX_COUNT:
+            raise ValueError(f"hold_s must be between {1 / CLOCK_RATE:.3g} s and "
+                             f"{MAX_COUNT / CLOCK_RATE:.3g} s")
+    elif hold_s is not None:
+        raise ValueError('hold_s only applies to end="repeat"')
 
     lengths = segment_lengths([r for _, r in lines], period)
     starts = np.concatenate([[0], np.cumsum(lengths)[:-1]]).astype(int)
     ends = list(np.cumsum(lengths).astype(int)) + [period] * (N_LINES - nl)
     words = Words(period=period, seg_ends=tuple(int(e) for e in ends[:3]), sweep_clocks=n_clocks,
-                  step_clocks=u_clocks, end=end, run_in=bool(run_in))
+                  step_clocks=u_clocks, hold_clocks=h_clocks, end=end, run_in=bool(run_in))
 
     if phases is not None:
         phases = per_line(phases, "phases")
@@ -293,11 +318,17 @@ def plan(
         "step_s": u_clocks / CLOCK_RATE,
         "sweep_clocks": n_clocks,
         "step_clocks": u_clocks,
+        "hold_s": h_clocks / CLOCK_RATE,
+        "hold_clocks": h_clocks,
     }
     return words, info
 
 
 # ---------------------------------------------------------------------------- driver
+def version_text(version: int) -> str:
+    return f"{version >> 16}.{version >> 8 & 0xFF}"
+
+
 class SerrodyneGen:
     """One DAC channel's ramp generator. ``mmio`` has ``read(offset)`` / ``write(offset, value)``.
 
@@ -324,6 +355,9 @@ class SerrodyneGen:
         if self.status()["running"]:
             raise SerrodyneError(f"{self.name}: stop() before configuring")
         words, info = plan(lines, period_samples, **kwargs)
+        if words.end == "repeat" and self.version < VERSION_REPEAT:
+            raise SerrodyneError(f"{self.name}: end=\"repeat\" needs a bitstream with SerrodyneGen >= "
+                                 f"{version_text(VERSION_REPEAT)}; this one is {version_text(self.version)}")
         self.write_words(words)
         self.info_last = info
         return info
@@ -336,6 +370,8 @@ class SerrodyneGen:
         w(REG_SEG2, e2 & 0xFFFF)
         w(REG_SWEEP_CLOCKS, words.sweep_clocks & 0xFFFFFFFF)
         w(REG_STEP_CLOCKS, words.step_clocks & 0xFFFFFFFF)
+        if words.end == "repeat":                           # older bitstreams lack the register
+            w(REG_HOLD_CLOCKS, words.hold_clocks & 0xFFFFFFFF)
         for k, line in enumerate(words.lines):
             base = REG_LINE_BASE + k * REG_LINE_STRIDE
             w(base + LINE_FREQ_LO, line.freq & 0xFFFFFFFF)

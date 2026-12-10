@@ -14,7 +14,8 @@
 #
 # Data path per ADC:
 #   RFDC mXX_axis (8 samples, 307.2 MHz, decimation 2) -> ADCCapture input N
-#   -> 2 beats packed per word from the trigger on -> capture memory (16384 words of 16 samples)
+#   -> 4 beats packed per word from the trigger on, or one beat of each ADC per word in the
+#   all-inputs mode -> capture memory (8192 words of 512 bits: 32 samples, or 8 of each input)
 # -------------------------------------------------------------------------------------------------
 
 proc add_adc_capture {} {
@@ -32,6 +33,7 @@ proc add_adc_capture {} {
     CONFIG.ADC0_PLL_Enable {true}      CONFIG.ADC0_Outclk_Freq {307.200} \
     CONFIG.ADC2_Sampling_Rate {4.9152} CONFIG.ADC2_Refclk_Freq {491.520} \
     CONFIG.ADC2_PLL_Enable {true}      CONFIG.ADC2_Outclk_Freq {307.200} \
+    CONFIG.ADC0_Multi_Tile_Sync {true} CONFIG.ADC2_Multi_Tile_Sync {true} \
   ]
   foreach slice {00 02 20 22} {
     lappend adc_cfg \
@@ -52,6 +54,10 @@ proc add_adc_capture {} {
     connect_bd_net $clk_word [get_bd_pins usp_rf_data_converter_1/m${tile}_axis_aclk]
     connect_bd_net $aresetn  [get_bd_pins usp_rf_data_converter_1/m${tile}_axis_aresetn]
   }
+  # multi-tile sync of the ADC tiles: SYSREF from the same capture as the DACs, on the ADC clock
+  create_bd_pin -dir O clocktree/UserSYSREF_ADC
+  connect_bd_net [get_bd_pins clocktree/sysrefCapture/user_sysref_adc] [get_bd_pins clocktree/UserSYSREF_ADC]
+  connect_bd_net [get_bd_pins clocktree/UserSYSREF_ADC] [get_bd_pins usp_rf_data_converter_1/user_sysref_adc]
   foreach vin {vin0_01 vin0_23 vin2_01 vin2_23} {
     set port [create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 $vin]
     connect_bd_intf_net $port [get_bd_intf_pins usp_rf_data_converter_1/$vin]
@@ -59,10 +65,10 @@ proc add_adc_capture {} {
 
   # ------------------------------------------------------------------ capture block and memory
   set capture [create_bd_cell -type module -reference ADCCapture adc_capture_0]
-  set_property -dict [list CONFIG.DWIDTH {256} CONFIG.MEM_SIZE_BYTES {524288}] $capture
+  set_property -dict [list CONFIG.DWIDTH {512} CONFIG.MEM_SIZE_BYTES {524288}] $capture
 
   set bram_ctrl [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_bram_ctrl:4.1 adc_bram_ctrl]
-  set_property -dict [list CONFIG.DATA_WIDTH {256} CONFIG.READ_LATENCY {3} CONFIG.SINGLE_PORT_BRAM {1}] $bram_ctrl
+  set_property -dict [list CONFIG.DATA_WIDTH {512} CONFIG.READ_LATENCY {3} CONFIG.SINGLE_PORT_BRAM {1}] $bram_ctrl
 
   set mem [create_bd_cell -type ip -vlnv xilinx.com:ip:blk_mem_gen:8.4 adc_blk_mem]
   set_property -dict [list \
@@ -79,7 +85,7 @@ proc add_adc_capture {} {
   connect_bd_net $aresetn  [get_bd_pins adc_capture_0/axis_aresetn] [get_bd_pins adc_bram_ctrl/s_axi_aresetn]
 
   # ------------------------------------------------------------------ four ADC streams
-  # 8 samples per beat go straight into ADCCapture, which packs two beats per memory word
+  # 8 samples per beat go straight into ADCCapture, which packs four beats per memory word
   # starting at the trigger (an external width converter made the start move by 8 samples).
   set input 0
   foreach slice {00 02 20 22} {
@@ -140,6 +146,15 @@ proc add_adc_capture {} {
   connect_bd_intf_net [get_bd_intf_pins internalRAM_interconnect/${port}_AXI] [get_bd_intf_pins adc_bram_ctrl/S_AXI]
   connect_bd_net $clk_word [get_bd_pins internalRAM_interconnect/${port}_ACLK]
   connect_bd_net $aresetn  [get_bd_pins internalRAM_interconnect/${port}_ARESETN]
+  # Run the interconnect core (crossbar, width converters) on the PS clock of S00 (pl_clk0,
+  # 100 MHz) instead of the 307.2 MHz ADC clock: its only master is the PS, so no bandwidth is
+  # lost, and the crossbar + downsizer paths (10 LUT levels, -0.114 ns in the Dec 7 build) no
+  # longer have to close at 307.2 MHz. Each MI port gets its own clock converter.
+  foreach {pin same_as} {ACLK S00_ACLK ARESETN S00_ARESETN} {
+    set p [get_bd_pins internalRAM_interconnect/$pin]
+    disconnect_bd_net [get_bd_nets -of_objects $p] $p
+    connect_bd_net -net [get_bd_nets -of_objects [get_bd_pins internalRAM_interconnect/$same_as]] $p
+  }
 
   assign_bd_address -offset 0xB0200000 -range 0x00080000 \
     -target_address_space [get_bd_addr_spaces zynq_ultra_ps_e_0/Data] \

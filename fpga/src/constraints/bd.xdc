@@ -42,9 +42,10 @@ set_false_path -from [get_pins -quiet {bd_i/gpio_control/axi_gpio_dac/U0/gpio_co
 set_false_path -from [get_pins -quiet {bd_i/gpio_control/axi_gpio_dac2/U0/gpio_core_1/Not_Dual.gpio_Data_Out_reg[*]/C}]
 set_false_path -from [get_pins {bd_i/clocktree/RFegressReset/U0/ACTIVE_LOW_PR_OUT_DFF[*].*/C}]
 
-# Constrain the user_sysref clocks
-set_max_delay -from [get_pins {bd_i/clocktree/synchronizeSYSREF/inst/xsingle/syncstages_ff_reg[1]/C}] 1.017252604
-set_max_delay -from [get_pins {bd_i/clocktree/synchronizeSYSREF/inst/xsingle/src_ff_reg/C}] 1.017252604
+# user_sysref_dac / user_sysref_adc (src/rtl/SysrefCapture.v): the PL_CLK -> fabric clock
+# transfers are normal timed paths, no exception on them. Keep the last flops close to the
+# converter, as the old constraint did for the DAC.
+set_max_delay -from [get_pins -hierarchical -filter {NAME =~ *clocktree/sysrefCapture/*user_sysref*_reg/C}] 1.017252604
 
 # -------------- -------------- -------------- -------------- -------------- -------------- -------
 # Debug / Chipscope

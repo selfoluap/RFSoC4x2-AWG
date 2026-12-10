@@ -28,22 +28,27 @@ class Rig:
         self.signal = signal
         self.capture_model = AdcCaptureModel()
         self.trigger_model = AnalogTriggerModel()
-        self.buffer = np.zeros(self.capture_model.ROWS * 16, dtype=np.int16)
+        self.half = self.capture_model.WORD_BYTES // 2
+        self.buffer = np.zeros(self.capture_model.ROWS * self.half, dtype=np.int16)
         self.n = 0
         self.advance(6)
 
     def advance(self, cycles):
         for _ in range(cycles):
             word = word_from_samples(self.signal(self.n))
-            for model in (self.capture_model, self.trigger_model):
-                model.inp.tvalid = [1, 1, 1, 1]
-                model.inp.tdata = [0, 0, 0, word]
+            self.trigger_model.inp.tvalid = [1, 1, 1, 1]
+            self.trigger_model.inp.tdata = [0, 0, 0, word]
             self.n += 1
             self.trigger_model.tick()
             self.capture_model.inp.analog_trig = self.trigger_model.active
-            self.capture_model.tick()
+            # shortcut: the trigger model takes 16-sample words, the capture model 8-sample beats
+            for half in (0, 1):
+                self.capture_model.inp.tvalid = [1, 1, 1, 1]
+                self.capture_model.inp.tdata = [0, 0, 0, word >> (128 * half) & ((1 << 128) - 1)]
+                self.capture_model.tick()
+        w = self.half
         for row, value in self.capture_model.memory.items():
-            self.buffer[row * 16 : row * 16 + 16] = np.frombuffer(value.to_bytes(32, "little"), dtype=np.int16)
+            self.buffer[row * w : row * w + w] = np.frombuffer(value.to_bytes(self.capture_model.WORD_BYTES, "little"), dtype=np.int16)
 
     def channel(self, model, register, read_cycles=40):
         rig = self
@@ -58,8 +63,7 @@ class Rig:
                 if model is rig.trigger_model:
                     s = model.status
                     return s["active"] | s["peak"] << 1 | s["events"] << 16
-                s = model.status
-                return s["armed"] | s["busy"] << 1 | s["done"] << 2 | s["rows"] << 16
+                return model.status_word()
 
         return Channel()
 

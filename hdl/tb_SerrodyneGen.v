@@ -195,10 +195,10 @@ module tb_SerrodyneGen;
       end else
         $display("  case %0d: %0d beats sample-exact (%s trigger, delay %0d), status 0x%02X", c,
                  n_check, flags[0] ? "external" : "software", flags[15:8], st[7:0]);
-      // status after the run: stop -> done, hold -> holding, loop -> running
+      // status after the run: stop -> done, hold -> holding, loop / repeat -> running
       if (ctrl[4:3] == 2'd0 && !st[2]) begin errors = errors + 1; $display("ERROR case %0d: not done", c); end
       if (ctrl[4:3] == 2'd1 && !st[3]) begin errors = errors + 1; $display("ERROR case %0d: not holding", c); end
-      if (ctrl[4:3] == 2'd2 && !st[1]) begin errors = errors + 1; $display("ERROR case %0d: not running", c); end
+      if (ctrl[4:3] >= 2'd2 && !st[1]) begin errors = errors + 1; $display("ERROR case %0d: not running", c); end
       if (st[4]) begin errors = errors + 1; $display("ERROR case %0d: stall", c); end
       if (!st[5]) begin errors = errors + 1; $display("ERROR case %0d: not selected", c); end
     end

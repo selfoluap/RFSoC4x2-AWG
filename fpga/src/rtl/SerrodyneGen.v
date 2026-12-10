@@ -22,13 +22,14 @@
 //
 //   idle (0) -> arm -> [run-in: start frequencies, no sweep] -> trigger -> N clocks of sweep
 //            -> stop (0) | hold (final frequencies until disarm) | loop (restart at clock 0)
+//               | repeat (final frequencies for H clocks, then restart at clock 0)
 //
 // The trigger restarts all accumulators and the period, so the output after the trigger is
 // always the same. `arm` latches the configuration.
 //
 // Registers (AXI4-Lite, 32 bit, byte offsets; writes ignore WSTRB):
 //   0x00 CTRL         [0] arm  [1] sw_trigger (rising edge)  [2] ext_trig_en  [4:3] end mode
-//                     (0 stop, 1 hold, 2 loop)  [5] select  [6] run-in
+//                     (0 stop, 1 hold, 2 loop, 3 repeat)  [5] select  [6] run-in
 //   0x04 STATUS  (ro) [0] armed  [1] running  [2] done  [3] holding  [4] stall (sticky)
 //                     [5] selected
 //   0x08 PERIOD       [15:0] T in samples (values below 32 count as 32)
@@ -37,7 +38,8 @@
 //   0x14 SWEEP_CLOCKS N (0 counts as 1)
 //   0x18 STEP_CLOCKS  U (0 counts as 1)
 //   0x1C ID      (ro) 0x53524447 "SRDG"
-//   0x20 VERSION (ro)
+//   0x20 VERSION (ro) 0x00010100 = 1.1 (1.1 added repeat and HOLD_CLOCKS)
+//   0x24 HOLD_CLOCKS  H, hold time of "repeat" (0 counts as 1)
 //   0x40 + 0x20 k     line k: +0x00 FREQ_LO  +0x04 FREQ_HI [15:0]  +0x08 SWEEP_LO
 //                     +0x0C SWEEP_HI [15:0]  +0x10 PHASE (start phase << 16)  +0x14 AMP [14:0]
 //
@@ -88,15 +90,15 @@ module SerrodyneGen #(
   output reg  [31:0]                   run_status
 );
   localparam [31:0] ID_VALUE = 32'h53524447;
-  localparam [31:0] VERSION  = 32'h00010000;
+  localparam [31:0] VERSION  = 32'h00010100;
   localparam [2:0] S_IDLE = 3'd0, S_ARMED = 3'd1, S_RUN = 3'd2, S_HOLD = 3'd3, S_DONE = 3'd4;
-  localparam [1:0] E_STOP = 2'd0, E_HOLD = 2'd1, E_LOOP = 2'd2;
+  localparam [1:0] E_STOP = 2'd0, E_HOLD = 2'd1, E_LOOP = 2'd2, E_REPEAT = 2'd3;
   localparam integer LAT = 10;          // stages from the engine registers to the lane result
 
   // ================================================================ AXI4-Lite register file
   reg  [31:0] r_ctrl = 32'd0;
   reg  [15:0] r_period = 16'd32, r_e0 = 16'd32, r_e1 = 16'd32, r_e2 = 16'd32;
-  reg  [31:0] r_nclk = 32'd1, r_uclk = 32'd1;
+  reg  [31:0] r_nclk = 32'd1, r_uclk = 32'd1, r_hclk = 32'd1;
   reg  [31:0] r_flo [0:3];
   reg  [15:0] r_fhi [0:3];
   reg  [31:0] r_slo [0:3];
@@ -135,6 +137,7 @@ module SerrodyneGen #(
           8'h10: r_e2     <= s_axi_wdata[15:0];
           8'h14: r_nclk   <= s_axi_wdata;
           8'h18: r_uclk   <= s_axi_wdata;
+          8'h24: r_hclk   <= s_axi_wdata;
           default: ;
         endcase
       end
@@ -190,6 +193,7 @@ module SerrodyneGen #(
           8'h18:   s_axi_rdata <= r_uclk;
           8'h1C:   s_axi_rdata <= ID_VALUE;
           8'h20:   s_axi_rdata <= VERSION;
+          8'h24:   s_axi_rdata <= r_hclk;
           default: s_axi_rdata <= 32'd0;
         endcase
       end
@@ -211,7 +215,7 @@ module SerrodyneGen #(
 
   // configuration latched at arm
   reg  [15:0] T_l = 16'd32, e0_l = 16'd32, e1_l = 16'd32, e2_l = 16'd32;
-  reg  [31:0] n_m1_l = 32'd0, u_m1_l = 32'd0;
+  reg  [31:0] n_m1_l = 32'd0, u_m1_l = 32'd0, h_m1_l = 32'd0;
   reg  [1:0]  end_l = E_STOP;
   reg         runin_l = 1'b0;
   reg  [47:0] f0_l [0:3];
@@ -227,6 +231,8 @@ module SerrodyneGen #(
   reg  [31:0] m_rem = 32'd0;           // clocks of the sweep left after this one
   reg  [31:0] s_rem = 32'd0;           // clocks of the current step left after this one
   reg         last = 1'b0;             // m_rem == 0: last clock of the sweep
+  reg  [31:0] h_rem = 32'd0;           // clocks of the "repeat" hold left after this one
+  reg         h_last = 1'b0;           // h_rem == 0: last clock of the hold
   reg         step_now = 1'b0;         // s_rem == 0: the frequencies step after this clock
   reg         eng_on = 1'b0;           // output this beat
   reg         fresh = 1'b1;            // first clock after arm
@@ -237,11 +243,13 @@ module SerrodyneGen #(
 
   wire in_run    = (state == S_RUN);
   wire armed_now = (state == S_ARMED);
+  wire in_hold   = (state == S_HOLD);
   wire do_reload = active && ((armed_now && (trig || fresh)) ||
-                              (in_run && last && end_l == E_LOOP));
+                              (in_run && last && end_l == E_LOOP) ||
+                              (in_hold && h_last && end_l == E_REPEAT));
   wire do_adv    = active && !do_reload &&
                    ((armed_now && runin_l) || (in_run && !(last && end_l == E_STOP)) ||
-                    (state == S_HOLD));
+                    in_hold);
   wire do_sweep  = in_run && !last;
   // next position: pos + 32 (mod T)
   wire [16:0] pos_b  = posT + 17'd32;                  // pos + 32 - T
@@ -269,7 +277,8 @@ module SerrodyneGen #(
           e2_l    <= r_e2;
           n_m1_l  <= (r_nclk == 32'd0) ? 32'd0 : r_nclk - 32'd1;
           u_m1_l  <= (r_uclk == 32'd0) ? 32'd0 : r_uclk - 32'd1;
-          end_l   <= (r_ctrl[4:3] == 2'd3) ? E_STOP : r_ctrl[4:3];
+          h_m1_l  <= (r_hclk == 32'd0) ? 32'd0 : r_hclk - 32'd1;
+          end_l   <= r_ctrl[4:3];
           runin_l <= r_ctrl[6];
           stall_q <= 1'b0;
           fresh   <= 1'b1;
@@ -288,13 +297,13 @@ module SerrodyneGen #(
         S_RUN: begin
           if (last) begin
             case (end_l)
-              E_HOLD:  state <= S_HOLD;
+              E_HOLD, E_REPEAT: state <= S_HOLD;
               E_LOOP:  ;
               default: begin state <= S_DONE; eng_on <= 1'b0; end
             endcase
           end
         end
-        S_HOLD: ;
+        S_HOLD: if (end_l == E_REPEAT && h_last) state <= S_RUN;
         default: eng_on <= 1'b0;                       // S_DONE
       endcase
       if (st_running && !m_axis_tready)
@@ -326,6 +335,14 @@ module SerrodyneGen #(
           step_now <= (s_rem == 32'd1);
         end
       end
+    end
+    // "repeat" hold: H clocks from the one after the last sweep clock, then reload
+    if (in_run && last) begin
+      h_rem  <= h_m1_l;
+      h_last <= (h_m1_l == 32'd0);
+    end else if (in_hold) begin
+      h_rem  <= h_rem - 32'd1;
+      h_last <= (h_rem == 32'd1);
     end
   end
 

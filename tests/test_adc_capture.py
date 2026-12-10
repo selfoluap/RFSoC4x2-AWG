@@ -19,27 +19,29 @@ FS = ac.ADC_SAMPLE_RATE
 class ModelHardware:
     """GPIO channels and capture memory wired to the model of ADCCapture.
 
-    ADC input s carries the sample stream s*1000 + n (int16, wrapping), 16 samples per word.
+    ADC input s carries the sample stream s*1000 + n (int16, wrapping), 8 samples per beat.
     """
 
-    def __init__(self):
-        self.dut = AdcCaptureModel()
-        self.buffer = np.zeros(self.dut.ROWS * 16, dtype=np.int16)
+    def __init__(self, legacy=False):
+        self.dut = AdcCaptureModel(legacy=legacy)
+        self.half = self.dut.WORD_BYTES // 2
+        self.buffer = np.zeros(self.dut.ROWS * self.half, dtype=np.int16)
         self.n = 0
         self.advance(6)
 
-    def word(self, s, n):
-        values = (s * 1000 + n * 16 + np.arange(16)).astype(np.int16)
+    def beat(self, s, n):
+        values = (s * 1000 + n * 8 + np.arange(8)).astype(np.int16)
         return int.from_bytes(values.tobytes(), "little")
 
     def advance(self, cycles):
         for _ in range(cycles):
             self.dut.inp.tvalid = [1, 1, 1, 1]
-            self.dut.inp.tdata = [self.word(s, self.n) for s in range(4)]
+            self.dut.inp.tdata = [self.beat(s, self.n) for s in range(4)]
             self.n += 1
             self.dut.tick()
+        w = self.half
         for row, value in self.dut.memory.items():
-            self.buffer[row * 16 : row * 16 + 16] = np.frombuffer(value.to_bytes(32, "little"), dtype=np.int16)
+            self.buffer[row * w : row * w + w] = np.frombuffer(value.to_bytes(self.dut.WORD_BYTES, "little"), dtype=np.int16)
 
     def channel(self, register):
         hardware = self
@@ -51,14 +53,13 @@ class ModelHardware:
 
             def read(self):
                 hardware.advance(300)
-                s = hardware.dut.status
-                return s["armed"] | s["busy"] << 1 | s["done"] << 2 | s["rows"] << 16
+                return hardware.dut.status_word()
 
         return Channel()
 
 
-def make_capture():
-    hardware = ModelHardware()
+def make_capture(legacy=False):
+    hardware = ModelHardware(legacy)
     capture = ac.AdcCapture(
         hardware.buffer,
         ctrl_channel=hardware.channel("ctrl"),
@@ -74,10 +75,32 @@ def make_capture():
 def test_capture_returns_consecutive_samples_of_the_chosen_input(adc, index):
     capture, _ = make_capture()
     data = capture.capture(adc, samples=1000)
-    assert data.dtype == np.int16 and data.size == 1008          # rounded up to whole words
-    assert np.array_equal(np.diff(data), np.ones(1007, dtype=np.int16))
-    assert (int(data[0]) - index * 1000) % 16 == 0
-    assert capture.status() == {"armed": False, "busy": False, "done": True, "samples": 1008}
+    assert data.dtype == np.int16 and data.size == 1024          # rounded up to whole 32-sample words
+    assert np.array_equal(np.diff(data), np.ones(1023, dtype=np.int16))
+    assert (int(data[0]) - index * 1000) % 8 == 0
+    assert capture.status() == {"armed": False, "busy": False, "done": True, "samples": 1024}
+
+
+def test_all_inputs_returns_four_aligned_rows_in_a_to_d_order():
+    capture, _ = make_capture()
+    assert capture.has_all
+    data = capture.capture("all", samples=1000)
+    assert data.shape == (4, 1000) and data.dtype == np.int16
+    assert np.array_equal(np.diff(data, axis=1), np.ones((4, 999), dtype=np.int16))
+    assert list(data[:, 0] - data[3, 0]) == [3000, 2000, 1000, 0]  # same sample number on every input
+    assert capture.status()["samples"] == 1000
+    assert capture.capture("all").shape == (4, ac.ALL_SAMPLES_MAX)
+    with pytest.raises(ValueError):
+        capture.arm("all", samples=ac.ALL_SAMPLES_MAX + 1)
+    assert capture.capture("B", samples=64).ndim == 1              # back to one input
+
+
+def test_old_bitstreams_keep_16_sample_words_and_refuse_all_inputs():
+    capture, _ = make_capture(legacy=True)
+    assert not capture.has_all
+    assert capture.capture("C", samples=1000).size == 1008
+    with pytest.raises(ac.CaptureError, match="all"):
+        capture.arm("all")
 
 
 def test_delay_is_converted_to_whole_words_and_shifts_the_capture():

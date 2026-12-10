@@ -79,6 +79,7 @@ proc create_project_from_sources {} {
     if {$::cfg(enable_adc)} {
         source $::cfg(adc_bd_tcl_file)
         add_adc_capture
+        require_connected "RFDC ADC user SYSREF" [get_bd_pins /usp_rf_data_converter_1/user_sysref_adc]
     }
     if {$::cfg(enable_ddr4)} {
         source $::cfg(ddr4_bd_tcl_file)
@@ -154,7 +155,7 @@ proc validate_current_design {} {
     require_connected "DAC2 sample_count" [get_bd_pins /hier_dac2_play/sample_count]
     require_connected "DAC2 RFDC stream" [get_bd_intf_pins /usp_rf_data_converter_1/s20_axis]
     require_connected "PL_SYSREF fabric port" [get_bd_ports PL_SYSREF]
-    require_connected "SYSREF synchronizer output" [get_bd_pins /clocktree/synchronizeSYSREF/dest_out]
+    require_connected "SYSREF capture output" [get_bd_pins /clocktree/sysrefCapture/user_sysref]
     require_connected "RFDC DAC user SYSREF" [get_bd_pins /usp_rf_data_converter_1/user_sysref_dac]
 
     require_absent "ADC2 clock input port" [get_bd_intf_ports -quiet adc2_clk]
