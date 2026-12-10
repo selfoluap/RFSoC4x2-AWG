@@ -8,11 +8,13 @@ A simple 9.8304 GSPS AWG implementation using the RFSoC 4x2 development board an
 
 - **Waveform generation**: 9.8304 GSPS DAC output with 14-bit resolution
 - **User-friendly interfaces**: Jupyter notebooks with example code
-- **Web application**: React frontend with FastAPI backend
+- **Desktop app**: Rust app (`app/`) for the lab PC, talking to a FastAPI backend on the board
 
 ## Documentation
 
 **[Documentation](https://rfsoc4x2-awg-docs.readthedocs.io/en/latest/)**
+
+How the parts fit together, with every endpoint: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Quick Start
 
@@ -31,56 +33,43 @@ from firmware import OverlayController
 from firmware.signals import sine, sawtooth
 ```
 
-## Web Application Deployment
+## Desktop App and Board Backend
 
-The web application is deployed directly on the RFSoC board. The backend runs as a native systemd service in the PYNQ environment, and nginx serves the built frontend from `/var/www/rfsoc-awg` while proxying `/api/` to the backend.
-
-Waveform previews and expected FFT plots are calculated in the browser from the selected parameters. Loading a waveform writes it to the selected DAC BRAMs and leaves those DAC outputs disabled; DAC0 and DAC2 output enable states are controlled separately from the UI.
-
-Build the frontend before copying it to the board:
-
-```bash
-cd frontend
-npm install
-npm run build
-```
-
-Copy the repository and `frontend/dist` to the RFSoC board at `/home/xilinx/RFSoC4x2-AWG`, then install the services on the board:
+The board runs one process, `python -m device_server`: the gRPC device server plus the web
+backend (FastAPI, port 8001) that the desktop app talks to. The backend has no login: anyone
+who can reach port 8001 can drive the outputs. Install it as a systemd service on the board:
 
 ```bash
 sudo scripts/install_backend_service.sh
-sudo scripts/install_frontend_nginx.sh
-sudo scripts/deploy_frontend.sh
+sudo systemctl status rfsoc-backend
+curl http://127.0.0.1:8001/device/info
 ```
 
-Check the deployment:
+Then build and run the app on a computer with a screen; see [app/README.md](app/README.md):
 
 ```bash
-sudo systemctl status rfsoc-backend
-curl http://127.0.0.1:8001/status
-curl http://127.0.0.1:8080/api/status
+cd app
+cargo run --release -- http://<rfsoc-board-ip>:8001
 ```
-
-Open the frontend at `http://<rfsoc-board-ip>:8080/`.
 
 ## Device Server
 
 The board can run as a network device for an experiment control system (h2pcontrol or any gRPC
 client): scripts load waveforms and arm the outputs, a timing master's TTL starts them, and the
-web page shows the state. See [device_server/README.md](device_server/README.md). The gRPC
+desktop app shows the state. See [device_server/README.md](device_server/README.md). The gRPC
 layer has not been run yet.
 
 ## Repository Structure
 
 ```
 RFSoC4x2-AWG/
-├── backend/               # FastAPI backend and waveform
+├── app/                   # Desktop app (Rust)
+├── backend/               # FastAPI backend for the app
+├── device_server/         # gRPC device server
 ├── hdl/                   # Hardware description language files
-├── notebooks/             # Jupyter notebooks with example code
-├── frontend/              # React frontend
 ├── firmware/              # Firmware-facing hardware helper modules
 ├── overlays/              # FPGA bitstreams and hardware handoffs
-├── deploy/                # systemd and nginx deployment files
+├── deploy/                # systemd service
 ├── scripts/               # Utility and deployment scripts
 └── tests/                 # Test files
 ```
