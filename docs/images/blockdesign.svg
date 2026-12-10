@@ -1,0 +1,2519 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg viewBox="0 0 3777 3965"
+     preserveAspectRatio="xMidYMid meet"
+     version="1.1"
+     baseProfile="full"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:ev="http://www.w3.org/2001/xml-events"
+     xml:space="preserve">
+<title>bd_imp</title>
+<desc>Nlview schematic (SVG)</desc>
+<clipPath id="clippingbbox">
+<rect x="0" y="0" width="3965" height="3777" />
+</clipPath>
+<g stroke="#102235"
+   stroke-width="1"
+   stroke-linecap="butt"
+   stroke-linejoin="miter"
+   stroke-miterlimit="4"
+   stroke-dasharray="none"
+   stroke-dashoffset="0"
+   fill="none"
+   font-family="Helvetica"
+   font-style="normal"
+   font-size="12"
+   writing-mode="lr-tb"
+   cursor="crosshair"
+   transform="rotate(-90) translate(-3965)"
+   clip-path="url(#clippingbbox)">
+<path d="M0 0h3964v3778h-3964z" stroke="none" fill="white" />
+<path d="M162 2810l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<g stroke-width="3">
+<path d="M162 2810l-7 7h-14v-14h14z" />
+<text x="137" y="2810" fill="black" stroke-width="0" text-anchor="end" dy="4.4">PL_CLK[0:0]</text>
+<path d="M162 2830l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<path d="M162 2830l-7 7h-14v-14h14z" />
+<text x="137" y="2830" fill="black" stroke-width="0" text-anchor="end" dy="4.4">PL_SYSREF[0:0]</text>
+<path d="M3669 362h126l3 1l2 1l1 2l1 3v62l-1 3l-1 2l-2 1l-3 1h-126l-3 -1l-2 -1l-1 -2l-1 -3v-62l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="3732" y="360" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">adc_blk_mem</text>
+<text x="3732" y="440" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Block Memory Generator</text>
+<path d="M3652 381h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3671 385v10" />
+<path d="M3666 390h10" />
+</g>
+<g stroke="black">
+<path d="M3664 383h14v14h-14z" />
+<text x="3679" y="390" fill="black" stroke-width="0" font-size="10" dy="3.66667">BRAM_PORTA</text>
+<path d="M3652 401h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3671 405v10" />
+<path d="M3666 410h10" />
+</g>
+<g stroke="black">
+<path d="M3664 403h14v14h-14z" />
+<text x="3679" y="410" fill="black" stroke-width="0" font-size="10" dy="3.66667">BRAM_PORTB</text>
+</g>
+<g stroke="#41619f">
+<path d="M3669 362h126" />
+<path d="M3795,362 A6.83537,6.83537 1.61957 0,1 3802,369" />
+<path d="M3802 369v62" />
+<path d="M3802,431 A6.83537,6.83537 1.61957 0,1 3795,438" />
+<path d="M3795 438h-126" />
+<path d="M3669,438 A6.83537,6.83537 1.61957 0,1 3662,431" />
+<path d="M3662 431v-62" />
+<path d="M3662,369 A6.83537,6.83537 1.61957 0,1 3669,362" />
+<path d="M1739 1322h206l3 1l2 1l1 2l1 3v82l-1 3l-1 2l-2 1l-3 1h-206l-3 -1l-2 -1l-1 -2l-1 -3v-82l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="1842" y="1320" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">adc_bram_ctrl</text>
+<text x="1842" y="1420" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI BRAM Controller</text>
+<path d="M1722 1341h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1741 1345v10" />
+<path d="M1736 1350h10" />
+</g>
+<g stroke="black">
+<path d="M1734 1343h14v14h-14z" />
+<text x="1749" y="1350" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M1952 1361h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1942 1365v10" />
+<path d="M1937 1370h10" />
+</g>
+<g stroke="black">
+<path d="M1935 1363h14v14h-14z" />
+<text x="1935" y="1370" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">BRAM_PORTA</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1722 1370h10" />
+<text x="1734" y="1370" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="1729" cy="1390" r="3" />
+<path d="M1722 1390h4" />
+<text x="1734" y="1390" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M1739 1322h206" />
+<path d="M1945,1322 A6.83537,6.83537 1.61957 0,1 1952,1329" />
+<path d="M1952 1329v82" />
+<path d="M1952,1411 A6.83537,6.83537 1.61957 0,1 1945,1418" />
+<path d="M1945 1418h-206" />
+<path d="M1739,1418 A6.83537,6.83537 1.61957 0,1 1732,1411" />
+<path d="M1732 1411v-82" />
+<path d="M1732,1329 A6.83537,6.83537 1.61957 0,1 1739,1322" />
+<path d="M3289 2162h266l3 1l2 1l1 2l1 3v322l-1 3l-1 2l-2 1l-3 1h-266l-3 -1l-2 -1l-1 -2l-1 -3v-322l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="3422" y="2160" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">adc_capture_0</text>
+<text x="3422" y="2500" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">ADCCapture_v1_0</text>
+<path d="M3562 2291h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3552 2295v10" />
+<path d="M3547 2300h10" />
+</g>
+<g stroke="black">
+<path d="M3545 2293h14v14h-14z" />
+<text x="3545" y="2300" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">BRAM_A</text>
+<path d="M3272 2181h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3291 2185v10" />
+<path d="M3286 2190h10" />
+</g>
+<g stroke="black">
+<path d="M3284 2183h14v14h-14z" />
+<text x="3299" y="2190" fill="black" stroke-width="0" font-size="10" dy="3.66667">s0_axis</text>
+<path d="M3272 2201h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3291 2205v10" />
+<path d="M3286 2210h10" />
+</g>
+<g stroke="black">
+<path d="M3284 2203h14v14h-14z" />
+<text x="3299" y="2210" fill="black" stroke-width="0" font-size="10" dy="3.66667">s1_axis</text>
+<path d="M3272 2221h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3291 2225v10" />
+<path d="M3286 2230h10" />
+</g>
+<g stroke="black">
+<path d="M3284 2223h14v14h-14z" />
+<text x="3299" y="2230" fill="black" stroke-width="0" font-size="10" dy="3.66667">s2_axis</text>
+<path d="M3272 2241h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3291 2245v10" />
+<path d="M3286 2250h10" />
+</g>
+<g stroke="black">
+<path d="M3284 2243h14v14h-14z" />
+<text x="3299" y="2250" fill="black" stroke-width="0" font-size="10" dy="3.66667">s3_axis</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3272 2270h10" />
+<text x="3284" y="2270" fill="black" stroke-width="0" font-size="10" dy="3.66667">axis_clk</text>
+<circle cx="3279" cy="2290" r="3" />
+<path d="M3272 2290h4" />
+<text x="3284" y="2290" fill="black" stroke-width="0" font-size="10" dy="3.66667">axis_aresetn</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M3272 2310h10" />
+<text x="3284" y="2310" fill="black" stroke-width="0" font-size="10" dy="3.66667">ctrl[31:0]</text>
+<path d="M3272 2330h10" />
+<text x="3284" y="2330" fill="black" stroke-width="0" font-size="10" dy="3.66667">delay[31:0]</text>
+<path d="M3272 2350h10" />
+<text x="3284" y="2350" fill="black" stroke-width="0" font-size="10" dy="3.66667">nrows[31:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3272 2370h10" />
+<text x="3284" y="2370" fill="black" stroke-width="0" font-size="10" dy="3.66667">ext_trigger</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M3272 2390h10" />
+<text x="3284" y="2390" fill="black" stroke-width="0" font-size="10" dy="3.66667">dac0_status[31:0]</text>
+<path d="M3272 2410h10" />
+<text x="3284" y="2410" fill="black" stroke-width="0" font-size="10" dy="3.66667">dac2_status[31:0]</text>
+<path d="M3572 2320h-10" />
+<text x="3560" y="2320" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">status[31:0]</text>
+<path d="M3272 2430h10" />
+<text x="3284" y="2430" fill="black" stroke-width="0" font-size="10" dy="3.66667">trig_ctrl[31:0]</text>
+<path d="M3272 2450h10" />
+<text x="3284" y="2450" fill="black" stroke-width="0" font-size="10" dy="3.66667">trig_thr[31:0]</text>
+<path d="M3272 2470h10" />
+<text x="3284" y="2470" fill="black" stroke-width="0" font-size="10" dy="3.66667">trig_release[31:0]</text>
+<path d="M3572 2340h-10" />
+<text x="3560" y="2340" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">trig_status[31:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3572 2360h-10" />
+<text x="3560" y="2360" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">analog_trig</text>
+</g>
+<g stroke="#41619f">
+<path d="M3289 2162h266" />
+<path d="M3555,2162 A6.83537,6.83537 1.61957 0,1 3562,2169" />
+<path d="M3562 2169v322" />
+<path d="M3562,2491 A6.83537,6.83537 1.61957 0,1 3555,2498" />
+<path d="M3555 2498h-266" />
+<path d="M3289,2498 A6.83537,6.83537 1.61957 0,1 3282,2491" />
+<path d="M3282 2491v-322" />
+<path d="M3282,2169 A6.83537,6.83537 1.61957 0,1 3289,2162" />
+<path d="M162 3320l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+</g>
+<g stroke="#2a5e6f" stroke-width="3">
+<path d="M162 3320l-7 7h-14v-14h14z" />
+<text x="137" y="3320" fill="black" stroke-width="0" text-anchor="end" dy="4.4">adc0_clk</text>
+<path d="M162 3340l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<path d="M162 3340l-7 7h-14v-14h14z" />
+<text x="137" y="3340" fill="black" stroke-width="0" text-anchor="end" dy="4.4">adc2_clk</text>
+<path d="M2769 1372h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="1370" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_adc_cfg</text>
+<text x="2882" y="1490" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 1401h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 1405v10" />
+<path d="M2766 1410h10" />
+</g>
+<g stroke="black">
+<path d="M2764 1403h14v14h-14z" />
+<text x="2779" y="1410" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 1391h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 1400h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1393h14v14h-14z" />
+<text x="2985" y="1400" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1420h-10" />
+<path d="M2981 1415l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1420" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 1431h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 1440h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1433h14v14h-14z" />
+<text x="2985" y="1440" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1460h-10" />
+<path d="M2981 1455l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1460" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_o[31:0]</text>
+<path d="M2752 1430h10" />
+<text x="2764" y="1430" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="1450" r="3" />
+<path d="M2752 1450h4" />
+<text x="2764" y="1450" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 1372h226" />
+<path d="M2995,1372 A6.83537,6.83537 1.61957 0,1 3002,1379" />
+<path d="M3002 1379v102" />
+<path d="M3002,1481 A6.83537,6.83537 1.61957 0,1 2995,1488" />
+<path d="M2995 1488h-226" />
+<path d="M2769,1488 A6.83537,6.83537 1.61957 0,1 2762,1481" />
+<path d="M2762 1481v-102" />
+<path d="M2762,1379 A6.83537,6.83537 1.61957 0,1 2769,1372" />
+<path d="M2769 1002h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="1000" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_adc_ctl</text>
+<text x="2882" y="1120" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 1031h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 1035v10" />
+<path d="M2766 1040h10" />
+</g>
+<g stroke="black">
+<path d="M2764 1033h14v14h-14z" />
+<text x="2779" y="1040" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 1021h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 1030h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1023h14v14h-14z" />
+<text x="2985" y="1030" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1050h-10" />
+<path d="M2981 1045l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1050" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 1061h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 1070h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1063h14v14h-14z" />
+<text x="2985" y="1070" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1090h-10" />
+<path d="M2989 1085l-8 5l8 5z" stroke="none" fill="black" />
+<text x="2980" y="1090" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_i[31:0]</text>
+<path d="M2752 1060h10" />
+<text x="2764" y="1060" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="1080" r="3" />
+<path d="M2752 1080h4" />
+<text x="2764" y="1080" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 1002h226" />
+<path d="M2995,1002 A6.83537,6.83537 1.61957 0,1 3002,1009" />
+<path d="M3002 1009v102" />
+<path d="M3002,1111 A6.83537,6.83537 1.61957 0,1 2995,1118" />
+<path d="M2995 1118h-226" />
+<path d="M2769,1118 A6.83537,6.83537 1.61957 0,1 2762,1111" />
+<path d="M2762 1111v-102" />
+<path d="M2762,1009 A6.83537,6.83537 1.61957 0,1 2769,1002" />
+<path d="M2769 1552h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="1550" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_adc_trig_cfg</text>
+<text x="2882" y="1670" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 1581h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 1585v10" />
+<path d="M2766 1590h10" />
+</g>
+<g stroke="black">
+<path d="M2764 1583h14v14h-14z" />
+<text x="2779" y="1590" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 1571h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 1580h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1573h14v14h-14z" />
+<text x="2985" y="1580" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1600h-10" />
+<path d="M2981 1595l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1600" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 1611h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 1620h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1613h14v14h-14z" />
+<text x="2985" y="1620" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1640h-10" />
+<path d="M2981 1635l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1640" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_o[31:0]</text>
+<path d="M2752 1610h10" />
+<text x="2764" y="1610" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="1630" r="3" />
+<path d="M2752 1630h4" />
+<text x="2764" y="1630" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 1552h226" />
+<path d="M2995,1552 A6.83537,6.83537 1.61957 0,1 3002,1559" />
+<path d="M3002 1559v102" />
+<path d="M3002,1661 A6.83537,6.83537 1.61957 0,1 2995,1668" />
+<path d="M2995 1668h-226" />
+<path d="M2769,1668 A6.83537,6.83537 1.61957 0,1 2762,1661" />
+<path d="M2762 1661v-102" />
+<path d="M2762,1559 A6.83537,6.83537 1.61957 0,1 2769,1552" />
+<path d="M2769 1182h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="1180" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_adc_trig_ctl</text>
+<text x="2882" y="1300" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 1211h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 1215v10" />
+<path d="M2766 1220h10" />
+</g>
+<g stroke="black">
+<path d="M2764 1213h14v14h-14z" />
+<text x="2779" y="1220" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 1201h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 1210h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1203h14v14h-14z" />
+<text x="2985" y="1210" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1230h-10" />
+<path d="M2981 1225l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1230" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 1241h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 1250h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1243h14v14h-14z" />
+<text x="2985" y="1250" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1270h-10" />
+<path d="M2989 1265l-8 5l8 5z" stroke="none" fill="black" />
+<text x="2980" y="1270" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_i[31:0]</text>
+<path d="M2752 1240h10" />
+<text x="2764" y="1240" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="1260" r="3" />
+<path d="M2752 1260h4" />
+<text x="2764" y="1260" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 1182h226" />
+<path d="M2995,1182 A6.83537,6.83537 1.61957 0,1 3002,1189" />
+<path d="M3002 1189v102" />
+<path d="M3002,1291 A6.83537,6.83537 1.61957 0,1 2995,1298" />
+<path d="M2995 1298h-226" />
+<path d="M2769,1298 A6.83537,6.83537 1.61957 0,1 2762,1291" />
+<path d="M2762 1291v-102" />
+<path d="M2762,1189 A6.83537,6.83537 1.61957 0,1 2769,1182" />
+<path d="M2769 42h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="40" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_ddr0_cfg</text>
+<text x="2882" y="160" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 71h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 75v10" />
+<path d="M2766 80h10" />
+</g>
+<g stroke="black">
+<path d="M2764 73h14v14h-14z" />
+<text x="2779" y="80" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 61h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 70h10" />
+</g>
+<g stroke="black">
+<path d="M2985 63h14v14h-14z" />
+<text x="2985" y="70" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 90h-10" />
+<path d="M2981 85l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="90" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[20:0]</text>
+<path d="M3002 101h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 110h10" />
+</g>
+<g stroke="black">
+<path d="M2985 103h14v14h-14z" />
+<text x="2985" y="110" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 130h-10" />
+<path d="M2981 125l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="130" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_o[27:0]</text>
+<path d="M2752 100h10" />
+<text x="2764" y="100" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="120" r="3" />
+<path d="M2752 120h4" />
+<text x="2764" y="120" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 42h226" />
+<path d="M2995,42 A6.83537,6.83537 1.61957 0,1 3002,49" />
+<path d="M3002 49v102" />
+<path d="M3002,151 A6.83537,6.83537 1.61957 0,1 2995,158" />
+<path d="M2995 158h-226" />
+<path d="M2769,158 A6.83537,6.83537 1.61957 0,1 2762,151" />
+<path d="M2762 151v-102" />
+<path d="M2762,49 A6.83537,6.83537 1.61957 0,1 2769,42" />
+<path d="M2769 432h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="430" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_ddr0_ctl</text>
+<text x="2882" y="550" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 461h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 465v10" />
+<path d="M2766 470h10" />
+</g>
+<g stroke="black">
+<path d="M2764 463h14v14h-14z" />
+<text x="2779" y="470" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 451h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 460h10" />
+</g>
+<g stroke="black">
+<path d="M2985 453h14v14h-14z" />
+<text x="2985" y="460" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 480h-10" />
+<path d="M2981 475l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="480" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 491h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 500h10" />
+</g>
+<g stroke="black">
+<path d="M2985 493h14v14h-14z" />
+<text x="2985" y="500" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 520h-10" />
+<path d="M2989 515l-8 5l8 5z" stroke="none" fill="black" />
+<text x="2980" y="520" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_i[31:0]</text>
+<path d="M2752 490h10" />
+<text x="2764" y="490" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="510" r="3" />
+<path d="M2752 510h4" />
+<text x="2764" y="510" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 432h226" />
+<path d="M2995,432 A6.83537,6.83537 1.61957 0,1 3002,439" />
+<path d="M3002 439v102" />
+<path d="M3002,541 A6.83537,6.83537 1.61957 0,1 2995,548" />
+<path d="M2995 548h-226" />
+<path d="M2769,548 A6.83537,6.83537 1.61957 0,1 2762,541" />
+<path d="M2762 541v-102" />
+<path d="M2762,439 A6.83537,6.83537 1.61957 0,1 2769,432" />
+<path d="M2769 1732h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="1730" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_ddr2_cfg</text>
+<text x="2882" y="1850" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 1761h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 1765v10" />
+<path d="M2766 1770h10" />
+</g>
+<g stroke="black">
+<path d="M2764 1763h14v14h-14z" />
+<text x="2779" y="1770" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 1751h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 1760h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1753h14v14h-14z" />
+<text x="2985" y="1760" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1780h-10" />
+<path d="M2981 1775l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1780" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[20:0]</text>
+<path d="M3002 1791h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 1800h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1793h14v14h-14z" />
+<text x="2985" y="1800" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1820h-10" />
+<path d="M2981 1815l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1820" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_o[27:0]</text>
+<path d="M2752 1790h10" />
+<text x="2764" y="1790" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="1810" r="3" />
+<path d="M2752 1810h4" />
+<text x="2764" y="1810" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 1732h226" />
+<path d="M2995,1732 A6.83537,6.83537 1.61957 0,1 3002,1739" />
+<path d="M3002 1739v102" />
+<path d="M3002,1841 A6.83537,6.83537 1.61957 0,1 2995,1848" />
+<path d="M2995 1848h-226" />
+<path d="M2769,1848 A6.83537,6.83537 1.61957 0,1 2762,1841" />
+<path d="M2762 1841v-102" />
+<path d="M2762,1739 A6.83537,6.83537 1.61957 0,1 2769,1732" />
+<path d="M2769 2342h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="2340" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_ddr2_ctl</text>
+<text x="2882" y="2460" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 2371h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 2375v10" />
+<path d="M2766 2380h10" />
+</g>
+<g stroke="black">
+<path d="M2764 2373h14v14h-14z" />
+<text x="2779" y="2380" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 2361h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 2370h10" />
+</g>
+<g stroke="black">
+<path d="M2985 2363h14v14h-14z" />
+<text x="2985" y="2370" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 2390h-10" />
+<path d="M2981 2385l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="2390" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 2401h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 2410h10" />
+</g>
+<g stroke="black">
+<path d="M2985 2403h14v14h-14z" />
+<text x="2985" y="2410" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 2430h-10" />
+<path d="M2989 2425l-8 5l8 5z" stroke="none" fill="black" />
+<text x="2980" y="2430" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_i[31:0]</text>
+<path d="M2752 2400h10" />
+<text x="2764" y="2400" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="2420" r="3" />
+<path d="M2752 2420h4" />
+<text x="2764" y="2420" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 2342h226" />
+<path d="M2995,2342 A6.83537,6.83537 1.61957 0,1 3002,2349" />
+<path d="M3002 2349v102" />
+<path d="M3002,2451 A6.83537,6.83537 1.61957 0,1 2995,2458" />
+<path d="M2995 2458h-226" />
+<path d="M2769,2458 A6.83537,6.83537 1.61957 0,1 2762,2451" />
+<path d="M2762 2451v-102" />
+<path d="M2762,2349 A6.83537,6.83537 1.61957 0,1 2769,2342" />
+<path d="M2769 232h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="230" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_seq0_cfg</text>
+<text x="2882" y="350" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 261h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 265v10" />
+<path d="M2766 270h10" />
+</g>
+<g stroke="black">
+<path d="M2764 263h14v14h-14z" />
+<text x="2779" y="270" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 251h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 260h10" />
+</g>
+<g stroke="black">
+<path d="M2985 253h14v14h-14z" />
+<text x="2985" y="260" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 280h-10" />
+<path d="M2981 275l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="280" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 291h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 300h10" />
+</g>
+<g stroke="black">
+<path d="M2985 293h14v14h-14z" />
+<text x="2985" y="300" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 320h-10" />
+<path d="M2981 315l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="320" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_o[31:0]</text>
+<path d="M2752 290h10" />
+<text x="2764" y="290" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="310" r="3" />
+<path d="M2752 310h4" />
+<text x="2764" y="310" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 232h226" />
+<path d="M2995,232 A6.83537,6.83537 1.61957 0,1 3002,239" />
+<path d="M3002 239v102" />
+<path d="M3002,341 A6.83537,6.83537 1.61957 0,1 2995,348" />
+<path d="M2995 348h-226" />
+<path d="M2769,348 A6.83537,6.83537 1.61957 0,1 2762,341" />
+<path d="M2762 341v-102" />
+<path d="M2762,239 A6.83537,6.83537 1.61957 0,1 2769,232" />
+<path d="M2769 622h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="620" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_seq0_ctl</text>
+<text x="2882" y="740" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 651h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 655v10" />
+<path d="M2766 660h10" />
+</g>
+<g stroke="black">
+<path d="M2764 653h14v14h-14z" />
+<text x="2779" y="660" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 641h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 650h10" />
+</g>
+<g stroke="black">
+<path d="M2985 643h14v14h-14z" />
+<text x="2985" y="650" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 670h-10" />
+<path d="M2981 665l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="670" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 681h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 690h10" />
+</g>
+<g stroke="black">
+<path d="M2985 683h14v14h-14z" />
+<text x="2985" y="690" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 710h-10" />
+<path d="M2989 705l-8 5l8 5z" stroke="none" fill="black" />
+<text x="2980" y="710" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_i[31:0]</text>
+<path d="M2752 680h10" />
+<text x="2764" y="680" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="700" r="3" />
+<path d="M2752 700h4" />
+<text x="2764" y="700" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 622h226" />
+<path d="M2995,622 A6.83537,6.83537 1.61957 0,1 3002,629" />
+<path d="M3002 629v102" />
+<path d="M3002,731 A6.83537,6.83537 1.61957 0,1 2995,738" />
+<path d="M2995 738h-226" />
+<path d="M2769,738 A6.83537,6.83537 1.61957 0,1 2762,731" />
+<path d="M2762 731v-102" />
+<path d="M2762,629 A6.83537,6.83537 1.61957 0,1 2769,622" />
+<path d="M2769 1912h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="1910" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_seq2_cfg</text>
+<text x="2882" y="2030" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 1941h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 1945v10" />
+<path d="M2766 1950h10" />
+</g>
+<g stroke="black">
+<path d="M2764 1943h14v14h-14z" />
+<text x="2779" y="1950" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 1931h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 1940h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1933h14v14h-14z" />
+<text x="2985" y="1940" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 1960h-10" />
+<path d="M2981 1955l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="1960" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 1971h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 1980h10" />
+</g>
+<g stroke="black">
+<path d="M2985 1973h14v14h-14z" />
+<text x="2985" y="1980" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 2000h-10" />
+<path d="M2981 1995l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="2000" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_o[31:0]</text>
+<path d="M2752 1970h10" />
+<text x="2764" y="1970" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="1990" r="3" />
+<path d="M2752 1990h4" />
+<text x="2764" y="1990" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 1912h226" />
+<path d="M2995,1912 A6.83537,6.83537 1.61957 0,1 3002,1919" />
+<path d="M3002 1919v102" />
+<path d="M3002,2021 A6.83537,6.83537 1.61957 0,1 2995,2028" />
+<path d="M2995 2028h-226" />
+<path d="M2769,2028 A6.83537,6.83537 1.61957 0,1 2762,2021" />
+<path d="M2762 2021v-102" />
+<path d="M2762,1919 A6.83537,6.83537 1.61957 0,1 2769,1912" />
+<path d="M2769 2152h226l3 1l2 1l1 2l1 3v102l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-102l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="2150" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">axi_gpio_seq2_ctl</text>
+<text x="2882" y="2270" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI GPIO</text>
+<path d="M2752 2181h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2771 2185v10" />
+<path d="M2766 2190h10" />
+</g>
+<g stroke="black">
+<path d="M2764 2183h14v14h-14z" />
+<text x="2779" y="2190" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M3002 2171h10v38h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2987 2180h10" />
+</g>
+<g stroke="black">
+<path d="M2985 2173h14v14h-14z" />
+<text x="2985" y="2180" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 2200h-10" />
+<path d="M2981 2195l8 5l-8 5z" stroke="none" fill="black" />
+<text x="2980" y="2200" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio_io_o[31:0]</text>
+<path d="M3002 2211h10v38h-10z" stroke="none" fill="#edf6fe" />
+<path d="M2987 2220h10" />
+</g>
+<g stroke="black">
+<path d="M2985 2213h14v14h-14z" />
+<text x="2985" y="2220" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">GPIO2</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3012 2240h-10" />
+<path d="M2989 2235l-8 5l8 5z" stroke="none" fill="black" />
+<text x="2980" y="2240" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">gpio2_io_i[31:0]</text>
+<path d="M2752 2210h10" />
+<text x="2764" y="2210" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2759" cy="2230" r="3" />
+<path d="M2752 2230h4" />
+<text x="2764" y="2230" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2769 2152h226" />
+<path d="M2995,2152 A6.83537,6.83537 1.61957 0,1 3002,2159" />
+<path d="M3002 2159v102" />
+<path d="M3002,2261 A6.83537,6.83537 1.61957 0,1 2995,2268" />
+<path d="M2995 2268h-226" />
+<path d="M2769,2268 A6.83537,6.83537 1.61957 0,1 2762,2261" />
+<path d="M2762 2261v-102" />
+<path d="M2762,2159 A6.83537,6.83537 1.61957 0,1 2769,2152" />
+<path d="M2759 2742h246l3 1l2 1l1 2l1 3v162l-1 3l-1 2l-2 1l-3 1h-246l-3 -1l-2 -1l-1 -2l-1 -3v-162l1 -3l1 -2l2 -1z" stroke="none" fill="#aac4f7" />
+<text x="2882" y="2740" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">clocktree</text>
+</g>
+<g stroke="#41619f" stroke-width="3">
+<path d="M2763 2747v12" />
+<path d="M2757 2753h12" />
+</g>
+<g stroke="#41619f">
+<path d="M2755 2745h16v16h-16z" />
+<path d="M2742 2781h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2761 2785v10" />
+<path d="M2756 2790h10" />
+</g>
+<g stroke="black">
+<path d="M2754 2783h14v14h-14z" />
+<text x="2769" y="2790" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_lite</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M2742 2810h10" />
+<text x="2754" y="2810" fill="black" stroke-width="0" font-size="10" dy="3.66667">PL_CLK[0:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3022 2770h-10" />
+<text x="3010" y="2770" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">clkRF</text>
+<path d="M3022 2790h-10" />
+<text x="3010" y="2790" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">clkRFdiv2</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M3022 2810h-10" />
+<text x="3010" y="2810" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">egress_aresetn[0:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2742 2830h10" />
+<text x="2754" y="2830" fill="black" stroke-width="0" font-size="10" dy="3.66667">ext_reset_in</text>
+<path d="M3022 2830h-10" />
+<text x="3010" y="2830" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">interrupt</text>
+<path d="M2742 2850h10" />
+<text x="2754" y="2850" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M3022 2850h-10" />
+<text x="3010" y="2850" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">s_axi_aresetn[0:0]</text>
+<path d="M2742 2870h10" />
+<text x="2754" y="2870" fill="black" stroke-width="0" font-size="10" dy="3.66667">PL_SYSREF[0:0]</text>
+<path d="M3022 2870h-10" />
+<text x="3010" y="2870" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">UserSYSREF[0:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3022 2890h-10" />
+<text x="3010" y="2890" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">UserSYSREF_ADC</text>
+</g>
+<g stroke="#41619f">
+<path d="M2759 2742h246" />
+<path d="M3005,2742 A6.83537,6.83537 1.61957 0,1 3012,2749" />
+<path d="M3012 2749v162" />
+<path d="M3012,2911 A6.83537,6.83537 1.61957 0,1 3005,2918" />
+<path d="M3005 2918h-246" />
+<path d="M2759,2918 A6.83537,6.83537 1.61957 0,1 2752,2911" />
+<path d="M2752 2911v-162" />
+<path d="M2752,2749 A6.83537,6.83537 1.61957 0,1 2759,2742" />
+<path d="M2189 1002h226l3 1l2 1l1 2l1 3v802l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-802l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2302" y="1000" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">control_interconnect</text>
+<text x="2302" y="1820" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI Interconnect</text>
+</g>
+<g stroke="#41619f" stroke-width="3">
+<path d="M2193 1007v12" />
+<path d="M2187 1013h12" />
+</g>
+<g stroke="#41619f">
+<path d="M2185 1005h16v16h-16z" />
+<path d="M2172 1021h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2191 1025v10" />
+<path d="M2186 1030h10" />
+</g>
+<g stroke="black">
+<path d="M2184 1023h14v14h-14z" />
+<text x="2199" y="1030" fill="black" stroke-width="0" font-size="10" dy="3.66667">S00_AXI</text>
+<path d="M2422 1241h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1245v10" />
+<path d="M2407 1250h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1243h14v14h-14z" />
+<text x="2405" y="1250" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M00_AXI</text>
+<path d="M2422 1261h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1265v10" />
+<path d="M2407 1270h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1263h14v14h-14z" />
+<text x="2405" y="1270" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M01_AXI</text>
+<path d="M2422 1281h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1285v10" />
+<path d="M2407 1290h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1283h14v14h-14z" />
+<text x="2405" y="1290" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M02_AXI</text>
+<path d="M2422 1301h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1305v10" />
+<path d="M2407 1310h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1303h14v14h-14z" />
+<text x="2405" y="1310" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M03_AXI</text>
+<path d="M2422 1321h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1325v10" />
+<path d="M2407 1330h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1323h14v14h-14z" />
+<text x="2405" y="1330" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M04_AXI</text>
+<path d="M2422 1341h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1345v10" />
+<path d="M2407 1350h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1343h14v14h-14z" />
+<text x="2405" y="1350" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M05_AXI</text>
+<path d="M2422 1361h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1365v10" />
+<path d="M2407 1370h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1363h14v14h-14z" />
+<text x="2405" y="1370" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M06_AXI</text>
+<path d="M2422 1381h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1385v10" />
+<path d="M2407 1390h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1383h14v14h-14z" />
+<text x="2405" y="1390" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M07_AXI</text>
+<path d="M2422 1401h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1405v10" />
+<path d="M2407 1410h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1403h14v14h-14z" />
+<text x="2405" y="1410" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M08_AXI</text>
+<path d="M2422 1421h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1425v10" />
+<path d="M2407 1430h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1423h14v14h-14z" />
+<text x="2405" y="1430" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M09_AXI</text>
+<path d="M2422 1441h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1445v10" />
+<path d="M2407 1450h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1443h14v14h-14z" />
+<text x="2405" y="1450" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M10_AXI</text>
+<path d="M2422 1461h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1465v10" />
+<path d="M2407 1470h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1463h14v14h-14z" />
+<text x="2405" y="1470" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M11_AXI</text>
+<path d="M2422 1481h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1485v10" />
+<path d="M2407 1490h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1483h14v14h-14z" />
+<text x="2405" y="1490" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M12_AXI</text>
+<path d="M2422 1501h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1505v10" />
+<path d="M2407 1510h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1503h14v14h-14z" />
+<text x="2405" y="1510" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M13_AXI</text>
+<path d="M2422 1521h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1525v10" />
+<path d="M2407 1530h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1523h14v14h-14z" />
+<text x="2405" y="1530" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M14_AXI</text>
+<path d="M2422 1541h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1545v10" />
+<path d="M2407 1550h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1543h14v14h-14z" />
+<text x="2405" y="1550" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M15_AXI</text>
+<path d="M2422 1561h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2412 1565v10" />
+<path d="M2407 1570h10" />
+</g>
+<g stroke="black">
+<path d="M2405 1563h14v14h-14z" />
+<text x="2405" y="1570" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M16_AXI</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2172 1050h10" />
+<text x="2184" y="1050" fill="black" stroke-width="0" font-size="10" dy="3.66667">ACLK</text>
+<path d="M2172 1070h10" />
+<text x="2184" y="1070" fill="black" stroke-width="0" font-size="10" dy="3.66667">ARESETN</text>
+<path d="M2172 1090h10" />
+<text x="2184" y="1090" fill="black" stroke-width="0" font-size="10" dy="3.66667">S00_ACLK</text>
+<path d="M2172 1110h10" />
+<text x="2184" y="1110" fill="black" stroke-width="0" font-size="10" dy="3.66667">S00_ARESETN</text>
+<path d="M2172 1130h10" />
+<text x="2184" y="1130" fill="black" stroke-width="0" font-size="10" dy="3.66667">M00_ACLK</text>
+<path d="M2172 1150h10" />
+<text x="2184" y="1150" fill="black" stroke-width="0" font-size="10" dy="3.66667">M00_ARESETN</text>
+<path d="M2172 1170h10" />
+<text x="2184" y="1170" fill="black" stroke-width="0" font-size="10" dy="3.66667">M01_ACLK</text>
+<path d="M2172 1190h10" />
+<text x="2184" y="1190" fill="black" stroke-width="0" font-size="10" dy="3.66667">M01_ARESETN</text>
+<path d="M2172 1210h10" />
+<text x="2184" y="1210" fill="black" stroke-width="0" font-size="10" dy="3.66667">M02_ACLK</text>
+<path d="M2172 1230h10" />
+<text x="2184" y="1230" fill="black" stroke-width="0" font-size="10" dy="3.66667">M02_ARESETN</text>
+<path d="M2172 1250h10" />
+<text x="2184" y="1250" fill="black" stroke-width="0" font-size="10" dy="3.66667">M03_ACLK</text>
+<path d="M2172 1270h10" />
+<text x="2184" y="1270" fill="black" stroke-width="0" font-size="10" dy="3.66667">M03_ARESETN</text>
+<path d="M2172 1290h10" />
+<text x="2184" y="1290" fill="black" stroke-width="0" font-size="10" dy="3.66667">M04_ACLK</text>
+<path d="M2172 1310h10" />
+<text x="2184" y="1310" fill="black" stroke-width="0" font-size="10" dy="3.66667">M04_ARESETN</text>
+<path d="M2172 1330h10" />
+<text x="2184" y="1330" fill="black" stroke-width="0" font-size="10" dy="3.66667">M05_ACLK</text>
+<path d="M2172 1350h10" />
+<text x="2184" y="1350" fill="black" stroke-width="0" font-size="10" dy="3.66667">M05_ARESETN</text>
+<path d="M2172 1370h10" />
+<text x="2184" y="1370" fill="black" stroke-width="0" font-size="10" dy="3.66667">M06_ACLK</text>
+<path d="M2172 1390h10" />
+<text x="2184" y="1390" fill="black" stroke-width="0" font-size="10" dy="3.66667">M06_ARESETN</text>
+<path d="M2172 1410h10" />
+<text x="2184" y="1410" fill="black" stroke-width="0" font-size="10" dy="3.66667">M07_ACLK</text>
+<path d="M2172 1430h10" />
+<text x="2184" y="1430" fill="black" stroke-width="0" font-size="10" dy="3.66667">M07_ARESETN</text>
+<path d="M2172 1450h10" />
+<text x="2184" y="1450" fill="black" stroke-width="0" font-size="10" dy="3.66667">M08_ACLK</text>
+<path d="M2172 1470h10" />
+<text x="2184" y="1470" fill="black" stroke-width="0" font-size="10" dy="3.66667">M08_ARESETN</text>
+<path d="M2172 1490h10" />
+<text x="2184" y="1490" fill="black" stroke-width="0" font-size="10" dy="3.66667">M09_ACLK</text>
+<path d="M2172 1510h10" />
+<text x="2184" y="1510" fill="black" stroke-width="0" font-size="10" dy="3.66667">M09_ARESETN</text>
+<path d="M2172 1530h10" />
+<text x="2184" y="1530" fill="black" stroke-width="0" font-size="10" dy="3.66667">M10_ACLK</text>
+<path d="M2172 1550h10" />
+<text x="2184" y="1550" fill="black" stroke-width="0" font-size="10" dy="3.66667">M10_ARESETN</text>
+<path d="M2172 1570h10" />
+<text x="2184" y="1570" fill="black" stroke-width="0" font-size="10" dy="3.66667">M11_ACLK</text>
+<path d="M2172 1590h10" />
+<text x="2184" y="1590" fill="black" stroke-width="0" font-size="10" dy="3.66667">M11_ARESETN</text>
+<path d="M2172 1610h10" />
+<text x="2184" y="1610" fill="black" stroke-width="0" font-size="10" dy="3.66667">M12_ACLK</text>
+<path d="M2172 1630h10" />
+<text x="2184" y="1630" fill="black" stroke-width="0" font-size="10" dy="3.66667">M12_ARESETN</text>
+<path d="M2172 1650h10" />
+<text x="2184" y="1650" fill="black" stroke-width="0" font-size="10" dy="3.66667">M13_ACLK</text>
+<path d="M2172 1670h10" />
+<text x="2184" y="1670" fill="black" stroke-width="0" font-size="10" dy="3.66667">M13_ARESETN</text>
+<path d="M2172 1690h10" />
+<text x="2184" y="1690" fill="black" stroke-width="0" font-size="10" dy="3.66667">M14_ACLK</text>
+<path d="M2172 1710h10" />
+<text x="2184" y="1710" fill="black" stroke-width="0" font-size="10" dy="3.66667">M14_ARESETN</text>
+<path d="M2172 1730h10" />
+<text x="2184" y="1730" fill="black" stroke-width="0" font-size="10" dy="3.66667">M15_ACLK</text>
+<path d="M2172 1750h10" />
+<text x="2184" y="1750" fill="black" stroke-width="0" font-size="10" dy="3.66667">M15_ARESETN</text>
+<path d="M2172 1770h10" />
+<text x="2184" y="1770" fill="black" stroke-width="0" font-size="10" dy="3.66667">M16_ACLK</text>
+<path d="M2172 1790h10" />
+<text x="2184" y="1790" fill="black" stroke-width="0" font-size="10" dy="3.66667">M16_ARESETN</text>
+</g>
+<g stroke="#41619f">
+<path d="M2189 1002h226" />
+<path d="M2415,1002 A6.83537,6.83537 1.61957 0,1 2422,1009" />
+<path d="M2422 1009v802" />
+<path d="M2422,1811 A6.83537,6.83537 1.61957 0,1 2415,1818" />
+<path d="M2415 1818h-226" />
+<path d="M2189,1818 A6.83537,6.83537 1.61957 0,1 2182,1811" />
+<path d="M2182 1811v-802" />
+<path d="M2182,1009 A6.83537,6.83537 1.61957 0,1 2189,1002" />
+<path d="M162 3360l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+</g>
+<g stroke="#2a5e6f" stroke-width="3">
+<path d="M162 3360l-7 7h-14v-14h14z" />
+<text x="137" y="3360" fill="black" stroke-width="0" text-anchor="end" dy="4.4">dac2_clk</text>
+<path d="M162 3380l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<path d="M162 3380l-7 7h-14v-14h14z" />
+<text x="137" y="3380" fill="black" stroke-width="0" text-anchor="end" dy="4.4">dac230_clk</text>
+<path d="M2209 2912h186l3 1l2 1l1 2l1 3v42l-1 3l-1 2l-2 1l-3 1h-186l-3 -1l-2 -1l-1 -2l-1 -3v-42l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2302" y="2910" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">ddr4_clk_bufg</text>
+<text x="2302" y="2970" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Utility Buffer</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M2192 2940h10" />
+<text x="2204" y="2940" fill="black" stroke-width="0" font-size="10" dy="3.66667">BUFG_I[0:0]</text>
+<path d="M2412 2940h-10" />
+<text x="2400" y="2940" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">BUFG_O[0:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M2209 2912h186" />
+<path d="M2395,2912 A6.83537,6.83537 1.61957 0,1 2402,2919" />
+<path d="M2402 2919v42" />
+<path d="M2402,2961 A6.83537,6.83537 1.61957 0,1 2395,2968" />
+<path d="M2395 2968h-186" />
+<path d="M2209,2968 A6.83537,6.83537 1.61957 0,1 2202,2961" />
+<path d="M2202 2961v-42" />
+<path d="M2202,2919 A6.83537,6.83537 1.61957 0,1 2209,2912" />
+<path d="M1749 2972h186l3 1l2 1l1 2l1 3v42l-1 3l-1 2l-2 1l-3 1h-186l-3 -1l-2 -1l-1 -2l-1 -3v-42l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="1842" y="2970" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">ddr4_clk_ibufds</text>
+<text x="1842" y="3030" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Utility Buffer</text>
+<path d="M1732 2991h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1751 2995v10" />
+<path d="M1746 3000h10" />
+</g>
+<g stroke="black">
+<path d="M1744 2993h14v14h-14z" />
+<text x="1759" y="3000" fill="black" stroke-width="0" font-size="10" dy="3.66667">CLK_IN_D</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M1952 3000h-10" />
+<text x="1940" y="3000" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">IBUF_OUT[0:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M1749 2972h186" />
+<path d="M1935,2972 A6.83537,6.83537 1.61957 0,1 1942,2979" />
+<path d="M1942 2979v42" />
+<path d="M1942,3021 A6.83537,6.83537 1.61957 0,1 1935,3028" />
+<path d="M1935 3028h-186" />
+<path d="M1749,3028 A6.83537,6.83537 1.61957 0,1 1742,3021" />
+<path d="M1742 3021v-42" />
+<path d="M1742,2979 A6.83537,6.83537 1.61957 0,1 1749,2972" />
+<path d="M3862 2530v-7h14l7 7l-7 7h-14z" stroke="none" fill="#ddd4d0" />
+</g>
+<g stroke="#2a5e6f" stroke-width="3">
+<path d="M3862 2530v-7h14l7 7l-7 7h-14z" />
+<text x="3887" y="2530" fill="black" stroke-width="0" dy="4.4">ddr4_pl</text>
+<path d="M2189 2581h226l3 1l2 1l1 2l1 3v44l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-44l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2302" y="2579" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">ddr4_rst_inv</text>
+<text x="2302" y="2641" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Utility Vector Logic</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M2172 2610h10" />
+<text x="2184" y="2610" fill="black" stroke-width="0" font-size="10" dy="3.66667">Op1[0:0]</text>
+<path d="M2432 2610h-10" />
+<text x="2420" y="2610" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">Res[0:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M2189 2581h226" />
+<path d="M2415,2581 A6.83537,6.83537 1.61957 0,1 2422,2588" />
+<path d="M2422 2588v44" />
+<path d="M2422,2632 A6.83537,6.83537 1.61957 0,1 2415,2639" />
+<path d="M2415 2639h-226" />
+<path d="M2189,2639 A6.83537,6.83537 1.61957 0,1 2182,2632" />
+<path d="M2182 2632v-44" />
+<path d="M2182,2588 A6.83537,6.83537 1.61957 0,1 2189,2581" />
+<path d="M2199 2342h206l3 1l2 1l1 2l1 3v142l-1 3l-1 2l-2 1l-3 1h-206l-3 -1l-2 -1l-1 -2l-1 -3v-142l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2302" y="2340" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">ddr4_smc</text>
+<text x="2302" y="2500" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI SmartConnect</text>
+<path d="M2182 2361h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2201 2365v10" />
+<path d="M2196 2370h10" />
+</g>
+<g stroke="black">
+<path d="M2194 2363h14v14h-14z" />
+<text x="2209" y="2370" fill="black" stroke-width="0" font-size="10" dy="3.66667">S00_AXI</text>
+<path d="M2182 2381h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2201 2385v10" />
+<path d="M2196 2390h10" />
+</g>
+<g stroke="black">
+<path d="M2194 2383h14v14h-14z" />
+<text x="2209" y="2390" fill="black" stroke-width="0" font-size="10" dy="3.66667">S01_AXI</text>
+<path d="M2182 2401h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2201 2405v10" />
+<path d="M2196 2410h10" />
+</g>
+<g stroke="black">
+<path d="M2194 2403h14v14h-14z" />
+<text x="2209" y="2410" fill="black" stroke-width="0" font-size="10" dy="3.66667">S02_AXI</text>
+<path d="M2412 2411h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2402 2415v10" />
+<path d="M2397 2420h10" />
+</g>
+<g stroke="black">
+<path d="M2395 2413h14v14h-14z" />
+<text x="2395" y="2420" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M00_AXI</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2182 2430h10" />
+<text x="2194" y="2430" fill="black" stroke-width="0" font-size="10" dy="3.66667">aclk</text>
+<path d="M2182 2450h10" />
+<text x="2194" y="2450" fill="black" stroke-width="0" font-size="10" dy="3.66667">aclk1</text>
+<circle cx="2189" cy="2470" r="3" />
+<path d="M2182 2470h4" />
+<text x="2194" y="2470" fill="black" stroke-width="0" font-size="10" dy="3.66667">aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2199 2342h206" />
+<path d="M2405,2342 A6.83537,6.83537 1.61957 0,1 2412,2349" />
+<path d="M2412 2349v142" />
+<path d="M2412,2491 A6.83537,6.83537 1.61957 0,1 2405,2498" />
+<path d="M2405 2498h-206" />
+<path d="M2199,2498 A6.83537,6.83537 1.61957 0,1 2192,2491" />
+<path d="M2192 2491v-142" />
+<path d="M2192,2349 A6.83537,6.83537 1.61957 0,1 2199,2342" />
+<path d="M1139 2202h286l3 1l2 1l1 2l1 3v122l-1 3l-1 2l-2 1l-3 1h-286l-3 -1l-2 -1l-1 -2l-1 -3v-122l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="1282" y="2200" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">ddr4_sys_reset</text>
+<text x="1282" y="2340" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Processor System Reset</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1122 2230h10" />
+<text x="1134" y="2230" fill="black" stroke-width="0" font-size="10" dy="3.66667">slowest_sync_clk</text>
+<path d="M1122 2250h10" />
+<text x="1134" y="2250" fill="black" stroke-width="0" font-size="10" dy="3.66667">ext_reset_in</text>
+<circle cx="1129" cy="2270" r="3" />
+<path d="M1122 2270h4" />
+<text x="1134" y="2270" fill="black" stroke-width="0" font-size="10" dy="3.66667">aux_reset_in</text>
+<path d="M1122 2290h10" />
+<text x="1134" y="2290" fill="black" stroke-width="0" font-size="10" dy="3.66667">mb_debug_sys_rst</text>
+<path d="M1122 2310h10" />
+<text x="1134" y="2310" fill="black" stroke-width="0" font-size="10" dy="3.66667">dcm_locked</text>
+<path d="M1442 2230h-10" />
+<text x="1430" y="2230" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">mb_reset</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M1442 2250h-10" />
+<text x="1430" y="2250" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">bus_struct_reset[0:0]</text>
+<path d="M1442 2270h-10" />
+<text x="1430" y="2270" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">peripheral_reset[0:0]</text>
+<circle cx="1435" cy="2290" r="3" />
+<path d="M1442 2290h-4" />
+<text x="1430" y="2290" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">interconnect_aresetn[0:0]</text>
+<circle cx="1435" cy="2310" r="3" />
+<path d="M1442 2310h-4" />
+<text x="1430" y="2310" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">peripheral_aresetn[0:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M1139 2202h286" />
+<path d="M1425,2202 A6.83537,6.83537 1.61957 0,1 1432,2209" />
+<path d="M1432 2209v122" />
+<path d="M1432,2331 A6.83537,6.83537 1.61957 0,1 1425,2338" />
+<path d="M1425 2338h-286" />
+<path d="M1139,2338 A6.83537,6.83537 1.61957 0,1 1132,2331" />
+<path d="M1132 2331v-122" />
+<path d="M1132,2209 A6.83537,6.83537 1.61957 0,1 1139,2202" />
+<path d="M2739 2502h286l3 1l2 1l1 2l1 3v142l-1 3l-1 2l-2 1l-3 1h-286l-3 -1l-2 -1l-1 -2l-1 -3v-142l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="2500" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">ddr4_0</text>
+<text x="2882" y="2660" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">DDR4 SDRAM (MIG)</text>
+<path d="M3032 2521h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3022 2525v10" />
+<path d="M3017 2530h10" />
+</g>
+<g stroke="black">
+<path d="M3015 2523h14v14h-14z" />
+<text x="3015" y="2530" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">C0_DDR4</text>
+<path d="M2722 2541h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2741 2545v10" />
+<path d="M2736 2550h10" />
+</g>
+<g stroke="black">
+<path d="M2734 2543h14v14h-14z" />
+<text x="2749" y="2550" fill="black" stroke-width="0" font-size="10" dy="3.66667">C0_DDR4_S_AXI</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3042 2550h-10" />
+<text x="3030" y="2550" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">c0_init_calib_complete</text>
+<path d="M3042 2570h-10" />
+<text x="3030" y="2570" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">dbg_clk</text>
+<path d="M2722 2570h10" />
+<text x="2734" y="2570" fill="black" stroke-width="0" font-size="10" dy="3.66667">c0_sys_clk_i</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M3042 2590h-10" />
+<text x="3030" y="2590" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">dbg_bus[511:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3042 2610h-10" />
+<text x="3030" y="2610" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">c0_ddr4_ui_clk</text>
+<path d="M3042 2630h-10" />
+<text x="3030" y="2630" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">c0_ddr4_ui_clk_sync_rst</text>
+<circle cx="2729" cy="2590" r="3" />
+<path d="M2722 2590h4" />
+<text x="2734" y="2590" fill="black" stroke-width="0" font-size="10" dy="3.66667">c0_ddr4_aresetn</text>
+<path d="M2722 2610h10" />
+<text x="2734" y="2610" fill="black" stroke-width="0" font-size="10" dy="3.66667">sys_rst</text>
+</g>
+<g stroke="#41619f">
+<path d="M2739 2502h286" />
+<path d="M3025,2502 A6.83537,6.83537 1.61957 0,1 3032,2509" />
+<path d="M3032 2509v142" />
+<path d="M3032,2651 A6.83537,6.83537 1.61957 0,1 3025,2658" />
+<path d="M3025 2658h-286" />
+<path d="M2739,2658 A6.83537,6.83537 1.61957 0,1 2732,2651" />
+<path d="M2732 2651v-142" />
+<path d="M2732,2509 A6.83537,6.83537 1.61957 0,1 2739,2502" />
+<path d="M2749 782h266l3 1l2 1l1 2l1 3v122l-1 3l-1 2l-2 1l-3 1h-266l-3 -1l-2 -1l-1 -2l-1 -3v-122l1 -3l1 -2l2 -1z" stroke="none" fill="#aac4f7" />
+<text x="2882" y="780" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">gpio_control</text>
+</g>
+<g stroke="#41619f" stroke-width="3">
+<path d="M2753 787v12" />
+<path d="M2747 793h12" />
+</g>
+<g stroke="#41619f">
+<path d="M2745 785h16v16h-16z" />
+<path d="M2732 801h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2751 805v10" />
+<path d="M2746 810h10" />
+</g>
+<g stroke="black">
+<path d="M2744 803h14v14h-14z" />
+<text x="2759" y="810" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M2732 821h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2751 825v10" />
+<path d="M2746 830h10" />
+</g>
+<g stroke="black">
+<path d="M2744 823h14v14h-14z" />
+<text x="2759" y="830" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI1</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M3032 820h-10" />
+<text x="3020" y="820" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">dac0_sample_count[17:0]</text>
+<path d="M3032 840h-10" />
+<text x="3020" y="840" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">dac2_enable[0:0]</text>
+<path d="M3032 860h-10" />
+<text x="3020" y="860" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">dac2_sample_count[17:0]</text>
+<path d="M3032 880h-10" />
+<text x="3020" y="880" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">dac_enable[0:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2732 850h10" />
+<text x="2744" y="850" fill="black" stroke-width="0" font-size="10" dy="3.66667">dest_clk</text>
+<path d="M2732 870h10" />
+<text x="2744" y="870" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<path d="M2732 890h10" />
+<text x="2744" y="890" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="#41619f">
+<path d="M2749 782h266" />
+<path d="M3015,782 A6.83537,6.83537 1.61957 0,1 3022,789" />
+<path d="M3022 789v122" />
+<path d="M3022,911 A6.83537,6.83537 1.61957 0,1 3015,918" />
+<path d="M3015 918h-266" />
+<path d="M2749,918 A6.83537,6.83537 1.61957 0,1 2742,911" />
+<path d="M2742 911v-122" />
+<path d="M2742,789 A6.83537,6.83537 1.61957 0,1 2749,782" />
+<path d="M1709 1462h266l3 1l2 1l1 2l1 3v342l-1 3l-1 2l-2 1l-3 1h-266l-3 -1l-2 -1l-1 -2l-1 -3v-342l1 -3l1 -2l2 -1z" stroke="none" fill="#aac4f7" />
+<text x="1842" y="1460" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">hier_dac_play</text>
+</g>
+<g stroke="#41619f" stroke-width="3">
+<path d="M1713 1467v12" />
+<path d="M1707 1473h12" />
+</g>
+<g stroke="#41619f">
+<path d="M1705 1465h16v16h-16z" />
+<path d="M1982 1591h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1972 1595v10" />
+<path d="M1967 1600h10" />
+</g>
+<g stroke="black">
+<path d="M1965 1593h14v14h-14z" />
+<text x="1965" y="1600" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M_AXIS</text>
+<path d="M1692 1481h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1711 1485v10" />
+<path d="M1706 1490h10" />
+</g>
+<g stroke="black">
+<path d="M1704 1483h14v14h-14z" />
+<text x="1719" y="1490" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M1982 1611h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1972 1615v10" />
+<path d="M1967 1620h10" />
+</g>
+<g stroke="black">
+<path d="M1965 1613h14v14h-14z" />
+<text x="1965" y="1620" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M_AXI_DDR4</text>
+<path d="M1692 1501h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1711 1505v10" />
+<path d="M1706 1510h10" />
+</g>
+<g stroke="black">
+<path d="M1704 1503h14v14h-14z" />
+<text x="1719" y="1510" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI_SRDG</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1692 1530h10" />
+<text x="1704" y="1530" fill="black" stroke-width="0" font-size="10" dy="3.66667">aclk</text>
+<path d="M1692 1550h10" />
+<text x="1704" y="1550" fill="black" stroke-width="0" font-size="10" dy="3.66667">axis_clk</text>
+<path d="M1692 1570h10" />
+<text x="1704" y="1570" fill="black" stroke-width="0" font-size="10" dy="3.66667">enable</text>
+<path d="M1692 1590h10" />
+<text x="1704" y="1590" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M1692 1610h10" />
+<text x="1704" y="1610" fill="black" stroke-width="0" font-size="10" dy="3.66667">sample_count[17:0]</text>
+<path d="M1692 1630h10" />
+<text x="1704" y="1630" fill="black" stroke-width="0" font-size="10" dy="3.66667">seq_ctrl[31:0]</text>
+<path d="M1692 1650h10" />
+<text x="1704" y="1650" fill="black" stroke-width="0" font-size="10" dy="3.66667">seq_lens[31:0]</text>
+<path d="M1692 1670h10" />
+<text x="1704" y="1670" fill="black" stroke-width="0" font-size="10" dy="3.66667">seq_repeats[31:0]</text>
+<path d="M1992 1640h-10" />
+<text x="1980" y="1640" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">seq_status[31:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1692 1690h10" />
+<text x="1704" y="1690" fill="black" stroke-width="0" font-size="10" dy="3.66667">ext_trigger</text>
+<path d="M1692 1710h10" />
+<text x="1704" y="1710" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_ui_clk</text>
+<path d="M1692 1730h10" />
+<text x="1704" y="1730" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_aresetn</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M1692 1750h10" />
+<text x="1704" y="1750" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_ctrl[31:0]</text>
+<path d="M1692 1770h10" />
+<text x="1704" y="1770" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_base_page[20:0]</text>
+<path d="M1692 1790h10" />
+<text x="1704" y="1790" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_num_words[27:0]</text>
+<path d="M1992 1660h-10" />
+<text x="1980" y="1660" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">ddr4_status[31:0]</text>
+<path d="M1992 1680h-10" />
+<text x="1980" y="1680" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">run_status[31:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M1709 1462h266" />
+<path d="M1975,1462 A6.83537,6.83537 1.61957 0,1 1982,1469" />
+<path d="M1982 1469v342" />
+<path d="M1982,1811 A6.83537,6.83537 1.61957 0,1 1975,1818" />
+<path d="M1975 1818h-266" />
+<path d="M1709,1818 A6.83537,6.83537 1.61957 0,1 1702,1811" />
+<path d="M1702 1811v-342" />
+<path d="M1702,1469 A6.83537,6.83537 1.61957 0,1 1709,1462" />
+<path d="M1709 1932h266l3 1l2 1l1 2l1 3v342l-1 3l-1 2l-2 1l-3 1h-266l-3 -1l-2 -1l-1 -2l-1 -3v-342l1 -3l1 -2l2 -1z" stroke="none" fill="#aac4f7" />
+<text x="1842" y="1930" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">hier_dac2_play</text>
+</g>
+<g stroke="#41619f" stroke-width="3">
+<path d="M1713 1937v12" />
+<path d="M1707 1943h12" />
+</g>
+<g stroke="#41619f">
+<path d="M1705 1935h16v16h-16z" />
+<path d="M1982 2061h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1972 2065v10" />
+<path d="M1967 2070h10" />
+</g>
+<g stroke="black">
+<path d="M1965 2063h14v14h-14z" />
+<text x="1965" y="2070" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M_AXIS</text>
+<path d="M1692 1951h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1711 1955v10" />
+<path d="M1706 1960h10" />
+</g>
+<g stroke="black">
+<path d="M1704 1953h14v14h-14z" />
+<text x="1719" y="1960" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI</text>
+<path d="M1982 2081h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1972 2085v10" />
+<path d="M1967 2090h10" />
+</g>
+<g stroke="black">
+<path d="M1965 2083h14v14h-14z" />
+<text x="1965" y="2090" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M_AXI_DDR4</text>
+<path d="M1692 1971h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1711 1975v10" />
+<path d="M1706 1980h10" />
+</g>
+<g stroke="black">
+<path d="M1704 1973h14v14h-14z" />
+<text x="1719" y="1980" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI_SRDG</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1692 2000h10" />
+<text x="1704" y="2000" fill="black" stroke-width="0" font-size="10" dy="3.66667">aclk</text>
+<path d="M1692 2020h10" />
+<text x="1704" y="2020" fill="black" stroke-width="0" font-size="10" dy="3.66667">axis_clk</text>
+<path d="M1692 2040h10" />
+<text x="1704" y="2040" fill="black" stroke-width="0" font-size="10" dy="3.66667">enable</text>
+<path d="M1692 2060h10" />
+<text x="1704" y="2060" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M1692 2080h10" />
+<text x="1704" y="2080" fill="black" stroke-width="0" font-size="10" dy="3.66667">sample_count[17:0]</text>
+<path d="M1692 2100h10" />
+<text x="1704" y="2100" fill="black" stroke-width="0" font-size="10" dy="3.66667">seq_ctrl[31:0]</text>
+<path d="M1692 2120h10" />
+<text x="1704" y="2120" fill="black" stroke-width="0" font-size="10" dy="3.66667">seq_lens[31:0]</text>
+<path d="M1692 2140h10" />
+<text x="1704" y="2140" fill="black" stroke-width="0" font-size="10" dy="3.66667">seq_repeats[31:0]</text>
+<path d="M1992 2110h-10" />
+<text x="1980" y="2110" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">seq_status[31:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1692 2160h10" />
+<text x="1704" y="2160" fill="black" stroke-width="0" font-size="10" dy="3.66667">ext_trigger</text>
+<path d="M1692 2180h10" />
+<text x="1704" y="2180" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_ui_clk</text>
+<path d="M1692 2200h10" />
+<text x="1704" y="2200" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_aresetn</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M1692 2220h10" />
+<text x="1704" y="2220" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_ctrl[31:0]</text>
+<path d="M1692 2240h10" />
+<text x="1704" y="2240" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_base_page[20:0]</text>
+<path d="M1692 2260h10" />
+<text x="1704" y="2260" fill="black" stroke-width="0" font-size="10" dy="3.66667">ddr4_num_words[27:0]</text>
+<path d="M1992 2130h-10" />
+<text x="1980" y="2130" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">ddr4_status[31:0]</text>
+<path d="M1992 2150h-10" />
+<text x="1980" y="2150" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">run_status[31:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M1709 1932h266" />
+<path d="M1975,1932 A6.83537,6.83537 1.61957 0,1 1982,1939" />
+<path d="M1982 1939v342" />
+<path d="M1982,2281 A6.83537,6.83537 1.61957 0,1 1975,2288" />
+<path d="M1975 2288h-266" />
+<path d="M1709,2288 A6.83537,6.83537 1.61957 0,1 1702,2281" />
+<path d="M1702 2281v-342" />
+<path d="M1702,1939 A6.83537,6.83537 1.61957 0,1 1709,1932" />
+<path d="M1169 1422h226l3 1l2 1l1 2l1 3v322l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-322l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="1282" y="1420" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">internalRAM_interconnect</text>
+<text x="1282" y="1760" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">AXI Interconnect</text>
+</g>
+<g stroke="#41619f" stroke-width="3">
+<path d="M1173 1427v12" />
+<path d="M1167 1433h12" />
+</g>
+<g stroke="#41619f">
+<path d="M1165 1425h16v16h-16z" />
+<path d="M1152 1441h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1171 1445v10" />
+<path d="M1166 1450h10" />
+</g>
+<g stroke="black">
+<path d="M1164 1443h14v14h-14z" />
+<text x="1179" y="1450" fill="black" stroke-width="0" font-size="10" dy="3.66667">S00_AXI</text>
+<path d="M1402 1541h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1392 1545v10" />
+<path d="M1387 1550h10" />
+</g>
+<g stroke="black">
+<path d="M1385 1543h14v14h-14z" />
+<text x="1385" y="1550" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M00_AXI</text>
+<path d="M1402 1561h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1392 1565v10" />
+<path d="M1387 1570h10" />
+</g>
+<g stroke="black">
+<path d="M1385 1563h14v14h-14z" />
+<text x="1385" y="1570" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M01_AXI</text>
+<path d="M1402 1581h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1392 1585v10" />
+<path d="M1387 1590h10" />
+</g>
+<g stroke="black">
+<path d="M1385 1583h14v14h-14z" />
+<text x="1385" y="1590" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M02_AXI</text>
+<path d="M1402 1601h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1392 1605v10" />
+<path d="M1387 1610h10" />
+</g>
+<g stroke="black">
+<path d="M1385 1603h14v14h-14z" />
+<text x="1385" y="1610" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M03_AXI</text>
+<path d="M1402 1621h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1392 1625v10" />
+<path d="M1387 1630h10" />
+</g>
+<g stroke="black">
+<path d="M1385 1623h14v14h-14z" />
+<text x="1385" y="1630" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M04_AXI</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M1152 1470h10" />
+<text x="1164" y="1470" fill="black" stroke-width="0" font-size="10" dy="3.66667">ACLK</text>
+<path d="M1152 1490h10" />
+<text x="1164" y="1490" fill="black" stroke-width="0" font-size="10" dy="3.66667">ARESETN</text>
+<path d="M1152 1510h10" />
+<text x="1164" y="1510" fill="black" stroke-width="0" font-size="10" dy="3.66667">S00_ACLK</text>
+<path d="M1152 1530h10" />
+<text x="1164" y="1530" fill="black" stroke-width="0" font-size="10" dy="3.66667">S00_ARESETN</text>
+<path d="M1152 1550h10" />
+<text x="1164" y="1550" fill="black" stroke-width="0" font-size="10" dy="3.66667">M00_ACLK</text>
+<path d="M1152 1570h10" />
+<text x="1164" y="1570" fill="black" stroke-width="0" font-size="10" dy="3.66667">M00_ARESETN</text>
+<path d="M1152 1590h10" />
+<text x="1164" y="1590" fill="black" stroke-width="0" font-size="10" dy="3.66667">M01_ACLK</text>
+<path d="M1152 1610h10" />
+<text x="1164" y="1610" fill="black" stroke-width="0" font-size="10" dy="3.66667">M01_ARESETN</text>
+<path d="M1152 1630h10" />
+<text x="1164" y="1630" fill="black" stroke-width="0" font-size="10" dy="3.66667">M02_ACLK</text>
+<path d="M1152 1650h10" />
+<text x="1164" y="1650" fill="black" stroke-width="0" font-size="10" dy="3.66667">M02_ARESETN</text>
+<path d="M1152 1670h10" />
+<text x="1164" y="1670" fill="black" stroke-width="0" font-size="10" dy="3.66667">M03_ACLK</text>
+<path d="M1152 1690h10" />
+<text x="1164" y="1690" fill="black" stroke-width="0" font-size="10" dy="3.66667">M03_ARESETN</text>
+<path d="M1152 1710h10" />
+<text x="1164" y="1710" fill="black" stroke-width="0" font-size="10" dy="3.66667">M04_ACLK</text>
+<path d="M1152 1730h10" />
+<text x="1164" y="1730" fill="black" stroke-width="0" font-size="10" dy="3.66667">M04_ARESETN</text>
+</g>
+<g stroke="#41619f">
+<path d="M1169 1422h226" />
+<path d="M1395,1422 A6.83537,6.83537 1.61957 0,1 1402,1429" />
+<path d="M1402 1429v322" />
+<path d="M1402,1751 A6.83537,6.83537 1.61957 0,1 1395,1758" />
+<path d="M1395 1758h-226" />
+<path d="M1169,1758 A6.83537,6.83537 1.61957 0,1 1162,1751" />
+<path d="M1162 1751v-322" />
+<path d="M1162,1429 A6.83537,6.83537 1.61957 0,1 1169,1422" />
+<path d="M162 1860l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+</g>
+<g>
+<path d="M162 1860l-7 7h-14v-14h14z" />
+<text x="137" y="1860" fill="black" stroke-width="0" text-anchor="end" dy="4.4">ext_trigger</text>
+<path d="M162 3000l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+</g>
+<g stroke="#2a5e6f" stroke-width="3">
+<path d="M162 3000l-7 7h-14v-14h14z" />
+<text x="137" y="3000" fill="black" stroke-width="0" text-anchor="end" dy="4.4">sys_clk_ddr4</text>
+<path d="M162 3480l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<path d="M162 3480l-7 7h-14v-14h14z" />
+<text x="137" y="3480" fill="black" stroke-width="0" text-anchor="end" dy="4.4">sysref_in</text>
+<path d="M2779 2992h206l3 1l2 1l1 2l1 3v142l-1 3l-1 2l-2 1l-3 1h-206l-3 -1l-2 -1l-1 -2l-1 -3v-142l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="2990" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">system_management_wiz_0</text>
+<text x="2882" y="3150" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">System Management Wizard</text>
+<path d="M2762 3031h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3035v10" />
+<path d="M2776 3040h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3033h14v14h-14z" />
+<text x="2789" y="3040" fill="black" stroke-width="0" font-size="10" dy="3.66667">S_AXI_LITE</text>
+<path d="M2762 3051h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3055v10" />
+<path d="M2776 3060h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3053h14v14h-14z" />
+<text x="2789" y="3060" fill="black" stroke-width="0" font-size="10" dy="3.66667">Vp_Vn</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2762 3080h10" />
+<text x="2774" y="3080" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2769" cy="3100" r="3" />
+<path d="M2762 3100h4" />
+<text x="2774" y="3100" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+<path d="M3002 3020h-10" />
+<text x="2990" y="3020" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">ip2intc_irpt</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M3002 3040h-10" />
+<text x="2990" y="3040" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">channel_out[5:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3002 3060h-10" />
+<text x="2990" y="3060" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">eoc_out</text>
+<path d="M3002 3080h-10" />
+<text x="2990" y="3080" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">alarm_out</text>
+<path d="M3002 3100h-10" />
+<text x="2990" y="3100" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">eos_out</text>
+<path d="M3002 3120h-10" />
+<text x="2990" y="3120" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">busy_out</text>
+</g>
+<g stroke="#41619f">
+<path d="M2779 2992h206" />
+<path d="M2985,2992 A6.83537,6.83537 1.61957 0,1 2992,2999" />
+<path d="M2992 2999v142" />
+<path d="M2992,3141 A6.83537,6.83537 1.61957 0,1 2985,3148" />
+<path d="M2985 3148h-206" />
+<path d="M2779,3148 A6.83537,6.83537 1.61957 0,1 2772,3141" />
+<path d="M2772 3141v-142" />
+<path d="M2772,2999 A6.83537,6.83537 1.61957 0,1 2779,2992" />
+<path d="M1169 1892h226l3 1l2 1l1 2l1 3v62l-1 3l-1 2l-2 1l-3 1h-226l-3 -1l-2 -1l-1 -2l-1 -3v-62l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="1282" y="1890" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">trigger_or</text>
+<text x="1282" y="1970" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Utility Vector Logic</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M1152 1920h10" />
+<text x="1164" y="1920" fill="black" stroke-width="0" font-size="10" dy="3.66667">Op1[0:0]</text>
+<path d="M1152 1940h10" />
+<text x="1164" y="1940" fill="black" stroke-width="0" font-size="10" dy="3.66667">Op2[0:0]</text>
+<path d="M1412 1930h-10" />
+<text x="1400" y="1930" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">Res[0:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M1169 1892h226" />
+<path d="M1395,1892 A6.83537,6.83537 1.61957 0,1 1402,1899" />
+<path d="M1402 1899v62" />
+<path d="M1402,1961 A6.83537,6.83537 1.61957 0,1 1395,1968" />
+<path d="M1395 1968h-226" />
+<path d="M1169,1968 A6.83537,6.83537 1.61957 0,1 1162,1961" />
+<path d="M1162 1961v-62" />
+<path d="M1162,1899 A6.83537,6.83537 1.61957 0,1 1169,1892" />
+<path d="M2779 3232h206l3 1l2 1l1 2l1 3v502l-1 3l-1 2l-2 1l-3 1h-206l-3 -1l-2 -1l-1 -2l-1 -3v-502l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="2882" y="3230" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">usp_rf_data_converter_1</text>
+<text x="2882" y="3750" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Zynq Ultrascale+ RF Data Converter</text>
+<path d="M2762 3251h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3255v10" />
+<path d="M2776 3260h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3253h14v14h-14z" />
+<text x="2789" y="3260" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi</text>
+<path d="M2992 3381h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2982 3385v10" />
+<path d="M2977 3390h10" />
+</g>
+<g stroke="black">
+<path d="M2975 3383h14v14h-14z" />
+<text x="2975" y="3390" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">m00_axis</text>
+<path d="M2992 3401h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2982 3405v10" />
+<path d="M2977 3410h10" />
+</g>
+<g stroke="black">
+<path d="M2975 3403h14v14h-14z" />
+<text x="2975" y="3410" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">m02_axis</text>
+<path d="M2992 3421h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2982 3425v10" />
+<path d="M2977 3430h10" />
+</g>
+<g stroke="black">
+<path d="M2975 3423h14v14h-14z" />
+<text x="2975" y="3430" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">m20_axis</text>
+<path d="M2992 3441h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2982 3445v10" />
+<path d="M2977 3450h10" />
+</g>
+<g stroke="black">
+<path d="M2975 3443h14v14h-14z" />
+<text x="2975" y="3450" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">m22_axis</text>
+<path d="M2762 3271h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3275v10" />
+<path d="M2776 3280h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3273h14v14h-14z" />
+<text x="2789" y="3280" fill="black" stroke-width="0" font-size="10" dy="3.66667">s00_axis</text>
+<path d="M2762 3291h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3295v10" />
+<path d="M2776 3300h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3293h14v14h-14z" />
+<text x="2789" y="3300" fill="black" stroke-width="0" font-size="10" dy="3.66667">s20_axis</text>
+<path d="M2762 3311h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3315v10" />
+<path d="M2776 3320h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3313h14v14h-14z" />
+<text x="2789" y="3320" fill="black" stroke-width="0" font-size="10" dy="3.66667">adc0_clk</text>
+<path d="M2762 3331h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3335v10" />
+<path d="M2776 3340h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3333h14v14h-14z" />
+<text x="2789" y="3340" fill="black" stroke-width="0" font-size="10" dy="3.66667">adc2_clk</text>
+<path d="M2762 3351h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3355v10" />
+<path d="M2776 3360h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3353h14v14h-14z" />
+<text x="2789" y="3360" fill="black" stroke-width="0" font-size="10" dy="3.66667">dac0_clk</text>
+<path d="M2762 3371h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3375v10" />
+<path d="M2776 3380h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3373h14v14h-14z" />
+<text x="2789" y="3380" fill="black" stroke-width="0" font-size="10" dy="3.66667">dac2_clk</text>
+<path d="M2762 3391h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3395v10" />
+<path d="M2776 3400h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3393h14v14h-14z" />
+<text x="2789" y="3400" fill="black" stroke-width="0" font-size="10" dy="3.66667">vin0_01</text>
+<path d="M2762 3411h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3415v10" />
+<path d="M2776 3420h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3413h14v14h-14z" />
+<text x="2789" y="3420" fill="black" stroke-width="0" font-size="10" dy="3.66667">vin0_23</text>
+<path d="M2762 3431h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3435v10" />
+<path d="M2776 3440h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3433h14v14h-14z" />
+<text x="2789" y="3440" fill="black" stroke-width="0" font-size="10" dy="3.66667">vin2_01</text>
+<path d="M2762 3451h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3455v10" />
+<path d="M2776 3460h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3453h14v14h-14z" />
+<text x="2789" y="3460" fill="black" stroke-width="0" font-size="10" dy="3.66667">vin2_23</text>
+<path d="M2992 3461h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2982 3465v10" />
+<path d="M2977 3470h10" />
+</g>
+<g stroke="black">
+<path d="M2975 3463h14v14h-14z" />
+<text x="2975" y="3470" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">vout00</text>
+<path d="M2992 3481h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2982 3485v10" />
+<path d="M2977 3490h10" />
+</g>
+<g stroke="black">
+<path d="M2975 3483h14v14h-14z" />
+<text x="2975" y="3490" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">vout20</text>
+<path d="M2762 3471h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M2781 3475v10" />
+<path d="M2776 3480h10" />
+</g>
+<g stroke="black">
+<path d="M2774 3473h14v14h-14z" />
+<text x="2789" y="3480" fill="black" stroke-width="0" font-size="10" dy="3.66667">sysref_in</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M3002 3510h-10" />
+<text x="2990" y="3510" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">clk_adc0</text>
+<path d="M3002 3530h-10" />
+<text x="2990" y="3530" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">clk_adc2</text>
+<path d="M3002 3550h-10" />
+<text x="2990" y="3550" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">clk_dac0</text>
+<path d="M3002 3570h-10" />
+<text x="2990" y="3570" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">clk_dac2</text>
+<path d="M2762 3500h10" />
+<text x="2774" y="3500" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aclk</text>
+<circle cx="2769" cy="3520" r="3" />
+<path d="M2762 3520h4" />
+<text x="2774" y="3520" fill="black" stroke-width="0" font-size="10" dy="3.66667">s_axi_aresetn</text>
+<path d="M3002 3590h-10" />
+<text x="2990" y="3590" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">irq</text>
+<path d="M2762 3540h10" />
+<text x="2774" y="3540" fill="black" stroke-width="0" font-size="10" dy="3.66667">user_sysref_adc</text>
+<path d="M2762 3560h10" />
+<text x="2774" y="3560" fill="black" stroke-width="0" font-size="10" dy="3.66667">user_sysref_dac</text>
+<circle cx="2769" cy="3580" r="3" />
+<path d="M2762 3580h4" />
+<text x="2774" y="3580" fill="black" stroke-width="0" font-size="10" dy="3.66667">m0_axis_aresetn</text>
+<path d="M2762 3600h10" />
+<text x="2774" y="3600" fill="black" stroke-width="0" font-size="10" dy="3.66667">m0_axis_aclk</text>
+<circle cx="2769" cy="3620" r="3" />
+<path d="M2762 3620h4" />
+<text x="2774" y="3620" fill="black" stroke-width="0" font-size="10" dy="3.66667">m2_axis_aresetn</text>
+<path d="M2762 3640h10" />
+<text x="2774" y="3640" fill="black" stroke-width="0" font-size="10" dy="3.66667">m2_axis_aclk</text>
+<circle cx="2769" cy="3660" r="3" />
+<path d="M2762 3660h4" />
+<text x="2774" y="3660" fill="black" stroke-width="0" font-size="10" dy="3.66667">s0_axis_aresetn</text>
+<path d="M2762 3680h10" />
+<text x="2774" y="3680" fill="black" stroke-width="0" font-size="10" dy="3.66667">s0_axis_aclk</text>
+<circle cx="2769" cy="3700" r="3" />
+<path d="M2762 3700h4" />
+<text x="2774" y="3700" fill="black" stroke-width="0" font-size="10" dy="3.66667">s2_axis_aresetn</text>
+<path d="M2762 3720h10" />
+<text x="2774" y="3720" fill="black" stroke-width="0" font-size="10" dy="3.66667">s2_axis_aclk</text>
+</g>
+<g stroke="#41619f">
+<path d="M2779 3232h206" />
+<path d="M2985,3232 A6.83537,6.83537 1.61957 0,1 2992,3239" />
+<path d="M2992 3239v502" />
+<path d="M2992,3741 A6.83537,6.83537 1.61957 0,1 2985,3748" />
+<path d="M2985 3748h-206" />
+<path d="M2779,3748 A6.83537,6.83537 1.61957 0,1 2772,3741" />
+<path d="M2772 3741v-502" />
+<path d="M2772,3239 A6.83537,6.83537 1.61957 0,1 2779,3232" />
+<path d="M162 3400l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+</g>
+<g stroke="#2a5e6f" stroke-width="3">
+<path d="M162 3400l-7 7h-14v-14h14z" />
+<text x="137" y="3400" fill="black" stroke-width="0" text-anchor="end" dy="4.4">vin0_01</text>
+<path d="M162 3420l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<path d="M162 3420l-7 7h-14v-14h14z" />
+<text x="137" y="3420" fill="black" stroke-width="0" text-anchor="end" dy="4.4">vin0_23</text>
+<path d="M162 3440l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<path d="M162 3440l-7 7h-14v-14h14z" />
+<text x="137" y="3440" fill="black" stroke-width="0" text-anchor="end" dy="4.4">vin2_01</text>
+<path d="M162 3460l-7 7h-14v-14h14z" stroke="none" fill="#ddd4d0" />
+<path d="M162 3460l-7 7h-14v-14h14z" />
+<text x="137" y="3460" fill="black" stroke-width="0" text-anchor="end" dy="4.4">vin2_23</text>
+<path d="M3862 3470v-7h14l7 7l-7 7h-14z" stroke="none" fill="#ddd4d0" />
+<path d="M3862 3470v-7h14l7 7l-7 7h-14z" />
+<text x="3887" y="3470" fill="black" stroke-width="0" dy="4.4">vout00</text>
+<path d="M3862 3490v-7h14l7 7l-7 7h-14z" stroke="none" fill="#ddd4d0" />
+<path d="M3862 3490v-7h14l7 7l-7 7h-14z" />
+<text x="3887" y="3490" fill="black" stroke-width="0" dy="4.4">vout20</text>
+<path d="M229 2872h126l3 1l2 1l1 2l1 3v82l-1 3l-1 2l-2 1l-3 1h-126l-3 -1l-2 -1l-1 -2l-1 -3v-82l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="292" y="2870" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">xlconcat_0</text>
+<text x="292" y="2970" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Concat</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M212 2900h10" />
+<text x="224" y="2900" fill="black" stroke-width="0" font-size="10" dy="3.66667">In0[0:0]</text>
+<path d="M212 2920h10" />
+<text x="224" y="2920" fill="black" stroke-width="0" font-size="10" dy="3.66667">In1[0:0]</text>
+<path d="M212 2940h10" />
+<text x="224" y="2940" fill="black" stroke-width="0" font-size="10" dy="3.66667">In2[0:0]</text>
+<path d="M372 2920h-10" />
+<text x="360" y="2920" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">dout[2:0]</text>
+</g>
+<g stroke="#41619f">
+<path d="M229 2872h126" />
+<path d="M355,2872 A6.83537,6.83537 1.61957 0,1 362,2879" />
+<path d="M362 2879v82" />
+<path d="M362,2961 A6.83537,6.83537 1.61957 0,1 355,2968" />
+<path d="M355 2968h-126" />
+<path d="M229,2968 A6.83537,6.83537 1.61957 0,1 222,2961" />
+<path d="M222 2961v-82" />
+<path d="M222,2879 A6.83537,6.83537 1.61957 0,1 229,2872" />
+<path d="M439 2342h546l3 1l2 1l1 2l1 3v122l-1 3l-1 2l-2 1l-3 1h-546l-3 -1l-2 -1l-1 -2l-1 -3v-122l1 -3l1 -2l2 -1z" stroke="none" fill="#edf6fe" />
+<text x="712" y="2340" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">zynq_ultra_ps_e_0</text>
+<text x="712" y="2480" fill="#41619f" stroke-width="0" text-anchor="middle" dy="9.6">Zynq UltraScale+ MPSoC</text>
+<path d="M992 2361h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M982 2365v10" />
+<path d="M977 2370h10" />
+</g>
+<g stroke="black">
+<path d="M975 2363h14v14h-14z" />
+<text x="975" y="2370" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M_AXI_HPM0_FPD</text>
+<path d="M992 2381h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M982 2385v10" />
+<path d="M977 2390h10" />
+</g>
+<g stroke="black">
+<path d="M975 2383h14v14h-14z" />
+<text x="975" y="2390" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M_AXI_HPM1_FPD</text>
+<path d="M992 2401h10v18h-10z" stroke="none" fill="#edf6fe" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M982 2405v10" />
+<path d="M977 2410h10" />
+</g>
+<g stroke="black">
+<path d="M975 2403h14v14h-14z" />
+<text x="975" y="2410" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">M_AXI_HPM0_LPD</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M422 2380h10" />
+<text x="434" y="2380" fill="black" stroke-width="0" font-size="10" dy="3.66667">maxihpm0_fpd_aclk</text>
+<path d="M422 2400h10" />
+<text x="434" y="2400" fill="black" stroke-width="0" font-size="10" dy="3.66667">maxihpm1_fpd_aclk</text>
+<path d="M422 2420h10" />
+<text x="434" y="2420" fill="black" stroke-width="0" font-size="10" dy="3.66667">maxihpm0_lpd_aclk</text>
+</g>
+<g stroke="black" stroke-width="5">
+<path d="M422 2440h10" />
+<text x="434" y="2440" fill="black" stroke-width="0" font-size="10" dy="3.66667">pl_ps_irq0[2:0]</text>
+</g>
+<g stroke="black" stroke-width="3">
+<circle cx="995" cy="2430" r="3" />
+<path d="M1002 2430h-4" />
+<text x="990" y="2430" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">pl_resetn0</text>
+<path d="M1002 2450h-10" />
+<text x="990" y="2450" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">pl_clk0</text>
+</g>
+<g stroke="#41619f">
+<path d="M439 2342h546" />
+<path d="M985,2342 A6.83537,6.83537 1.61957 0,1 992,2349" />
+<path d="M992 2349v122" />
+<path d="M992,2471 A6.83537,6.83537 1.61957 0,1 985,2478" />
+<path d="M985 2478h-546" />
+<path d="M439,2478 A6.83537,6.83537 1.61957 0,1 432,2471" />
+<path d="M432 2471v-122" />
+<path d="M432,2349 A6.83537,6.83537 1.61957 0,1 439,2342" />
+</g>
+<g stroke-width="3">
+<path d="M162 2810h2580" />
+<path d="M162 2830h2310v40h270" />
+<path d="M1152 1570h-50v220h400" />
+<path d="M1502 2060h190" />
+<path d="M1499 1587h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1499 1787h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1499 2057h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1102 1610h50" />
+<path d="M1102 1650h50" />
+<path d="M1102 1690h50" />
+<path d="M1102 1730h50" />
+<path d="M1099 1607h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1099 1647h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1099 1687h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1099 1727h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1722 1390h-220v920h570v-10h410" />
+<path d="M2479 3657h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2479 3617h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2479 3577h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2479 2297h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1502 1590h190" />
+<path d="M2762 3700h-280v-1600h640v710h-100" />
+<path d="M3122 2290h150" />
+<path d="M3119 2287h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2482 3660h280" />
+<path d="M2482 3620h280" />
+<path d="M2482 3580h280" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M2432 1290h30v-480h270" />
+<path d="M2432 1310h70v-480h230" />
+<path d="M1962 1370h50v-1360h1610v380h30" />
+<path d="M3572 2300h50v-1890h30" />
+</g>
+<g>
+<path d="M1152 1940h-90v-1750h2550v2170h-40" />
+</g>
+<g stroke-width="3">
+<path d="M3012 1090h590v1230h-30" />
+<path d="M3012 1270h580v1070h-20" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M162 3320h2600" />
+<path d="M162 3340h2600" />
+</g>
+<g stroke-width="3">
+<path d="M3012 1420h230v910h30" />
+<path d="M3012 1460h210v890h50" />
+<path d="M3012 1050h240v1260h20" />
+<path d="M3012 1600h150v850h110" />
+<path d="M3012 1640h140v830h120" />
+<path d="M3012 1230h190v1200h70" />
+<path d="M1692 1770h-90v-1380h1530v-300h-120" />
+<path d="M1692 1790h-130v-1590h1500v-70h-50" />
+<path d="M1692 1750h-70v-1170h1450v-100h-60" />
+<path d="M1692 2240h-140v-1340h1120v620h390v260h-50" />
+<path d="M1692 2260h-120v-1350h1120v420h400v490h-80" />
+<path d="M1692 2220h-20v100h430v-10h960v80h-50" />
+<path d="M1692 1650h-110v-1270h1480v-100h-50" />
+<path d="M1692 1670h-60v-1270h1440v-80h-60" />
+<path d="M1692 1630h-40v-1040h1410v80h-50" />
+<path d="M1692 2120h-40v210h410v-90h580v-180h430v-100h-60" />
+<path d="M1692 2140h-60v200h460v-80h590v-180h380v-80h-50" />
+<path d="M1692 2100h-90v600h1490v-500h-80" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M1412 1550h60v-60h220" />
+</g>
+<g>
+<path d="M1152 1550h-60v250h400" />
+<path d="M1492 1550h200" />
+<path d="M1492 1370h230" />
+<path d="M1490 1798h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1490 1548h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1490 1368h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1092 1590h60" />
+<path d="M1092 1630h60" />
+<path d="M1092 1670h60" />
+<path d="M1092 1710h60" />
+<path d="M1090 1588h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1090 1628h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1090 1668h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1090 1708h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1692 2020h-200v-730h530v-410h630" />
+<path d="M2652 2090h480v700h-110" />
+<path d="M3132 2270h140" />
+<path d="M3130 2268h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2732 850h-80v2790h110" />
+<path d="M2652 3600h110" />
+<path d="M2650 878h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2650 2088h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2650 3598h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1692 1530h-50v470h50" />
+<path d="M1642 1890h450v330h370v1500h300" />
+<path d="M2462 2940h620v-170h-60" />
+<path d="M1640 1888h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2462 3680h300" />
+<path d="M2460 2938h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2460 3678h5v5h-5z" stroke="none" fill="#102235" />
+</g>
+<g stroke-width="3">
+<path d="M2762 3560h-60v-360h410v-330h-90" />
+</g>
+<g>
+<path d="M2762 3540h-70v-350h400v-300h-70" />
+<path d="M212 2920h-20v-1970h2470v390h440v1490h-80" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M2432 1330h120v1710h210" />
+<path d="M2432 1350h40v-690h280" />
+<path d="M2432 1370h20v-1100h300" />
+<path d="M2432 1390h180v800h140" />
+<path d="M2432 1410h60v540h260" />
+<path d="M2432 1430h90v-390h230" />
+<path d="M2432 1450h110v-40h210" />
+<path d="M2432 1470h100v-250h220" />
+<path d="M2432 1490h210v100h110" />
+<path d="M2432 1510h80v-1040h240" />
+<path d="M2432 1530h50v-1450h270" />
+<path d="M2432 1550h140v830h180" />
+<path d="M2432 1570h170v200h150" />
+<path d="M162 3360h2600" />
+<path d="M162 3380h2600" />
+</g>
+<g stroke-width="3">
+<path d="M1692 1730h-220v740h680v200h550v-80h20" />
+<path d="M1472 2200h220" />
+<path d="M1442 2310h30" />
+<path d="M1469 2197h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M1469 2307h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2152 2470h30" />
+<path d="M2149 2467h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2412 2940h40v-370h270" />
+<path d="M1952 3000h200v-60h40" />
+<path d="M2432 2610h290" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M2422 2420h100v130h200" />
+</g>
+<g>
+<path d="M1122 2230h-20v-60h420" />
+<path d="M1522 2180h170" />
+<path d="M1520 2168h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1520 2178h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1692 1710h-170v640h500v360h1050v-100h-30" />
+<path d="M2022 2430h160" />
+<path d="M2020 2428h5v5h-5z" stroke="none" fill="#102235" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M3042 2530h820" />
+</g>
+<g>
+<path d="M1122 2250h-50v-1290h1420v190h620v1480h-70" />
+<path d="M162 1860h880v140h490v-100h530v330h390v-160h730v300h90" />
+<path d="M1042 1920h110" />
+<path d="M1040 1918h5v5h-5z" stroke="none" fill="#102235" />
+</g>
+<g stroke-width="3">
+<path d="M1692 1570h-20v-700h850v90h540v-80h-30" />
+<path d="M1692 1610h-30v-690h1040v30h390v-130h-60" />
+<path d="M1692 2040h-100v-1110h1090v40h420v-130h-70" />
+<path d="M1692 2080h-80v-1140h1460v-80h-40" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M1992 1600h160v590h360v1090h250" />
+<path d="M1992 1620h90v770h100" />
+</g>
+<g stroke-width="3">
+<path d="M1992 1660h140v550h470v-330h530v-1360h-120" />
+<path d="M1992 1680h130v520h410v490h650v-300h90" />
+<path d="M1992 1640h150v210h450v-150h530v-990h-110" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M1992 2070h60v180h440v1050h270" />
+<path d="M1992 2090h40v320h150" />
+</g>
+<g stroke-width="3">
+<path d="M1992 2130h30v160h500v10h560v130h-70" />
+<path d="M1992 2150h20v130h690v-160h440v290h130" />
+<path d="M1992 2110h50v160h650v-160h380v130h-60" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M1412 1570h100v390h180" />
+<path d="M1412 1590h50v-240h260" />
+<path d="M1412 1610h70v-100h210" />
+<path d="M1412 1630h50v350h230" />
+</g>
+<g stroke-width="3">
+<path d="M1152 1490h-70v350h960v-950h590" />
+<path d="M2632 890h100" />
+<path d="M2632 1080h120" />
+<path d="M2632 1260h120" />
+<path d="M2632 1450h120" />
+<path d="M2632 1630h120" />
+<path d="M2632 1810h120" />
+<path d="M2632 1990h120" />
+<path d="M2632 2230h120" />
+<path d="M2632 2420h120" />
+<path d="M2632 2950h430v-100h-40" />
+<path d="M1082 1530h70" />
+<path d="M1079 1527h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2042 1790h130" />
+<path d="M2042 1750h130" />
+<path d="M2042 1710h130" />
+<path d="M2042 1670h130" />
+<path d="M2042 1630h130" />
+<path d="M2042 1590h130" />
+<path d="M2042 1550h130" />
+<path d="M2042 1510h130" />
+<path d="M2042 1470h130" />
+<path d="M2042 1430h130" />
+<path d="M2042 1390h130" />
+<path d="M2042 1350h130" />
+<path d="M2042 1310h130" />
+<path d="M2042 1270h130" />
+<path d="M2042 1230h130" />
+<path d="M2042 1190h130" />
+<path d="M2042 1150h130" />
+<path d="M2042 1110h130" />
+<path d="M2042 1070h130" />
+<path d="M2039 1787h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1747h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1707h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1667h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1627h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1587h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1547h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1507h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1467h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1427h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1387h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1347h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1307h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1267h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1227h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1187h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1147h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1107h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2039 1067h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2752 120h-120v3400h130" />
+<path d="M2632 310h120" />
+<path d="M2632 510h120" />
+<path d="M2632 700h120" />
+<path d="M2632 3100h130" />
+<path d="M2629 307h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 507h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 697h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 887h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 1077h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 1257h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 1447h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 1627h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 1807h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 1987h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 2227h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 2417h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 2947h7v7h-7z" stroke="none" fill="#102235" />
+<path d="M2629 3097h7v7h-7z" stroke="none" fill="#102235" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M2432 1250h130v2010h200" />
+<path d="M2432 1270h150v1520h160" />
+<path d="M162 3000h1570" />
+<path d="M162 3480h2600" />
+</g>
+<g>
+<path d="M212 2940h-20v70h210v-70h1610v50h160v10h530v-40h370v60h-70" />
+</g>
+<g stroke-width="3">
+<path d="M1692 1690h-150v470h150" />
+<path d="M1412 1930h130" />
+<path d="M1539 1927h7v7h-7z" stroke="none" fill="#102235" />
+</g>
+<g>
+<path d="M212 2900h-30v280h2880v410h-60" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M3002 3390h170v-1200h100" />
+<path d="M3002 3410h190v-1200h80" />
+<path d="M3002 3430h210v-1200h60" />
+<path d="M3002 3450h230v-1200h40" />
+<path d="M3002 3470h860" />
+<path d="M3002 3490h860" />
+<path d="M162 3400h2600" />
+<path d="M162 3420h2600" />
+<path d="M162 3440h2600" />
+<path d="M162 3460h2600" />
+</g>
+<g stroke-width="3">
+<path d="M372 2920h20v-480h30" />
+</g>
+<g stroke="#41619f" stroke-width="4">
+<path d="M1002 2370h1180" />
+<path d="M1002 2410h20v-1130h1010v-250h140" />
+<path d="M1002 2390h30v-940h120" />
+</g>
+<g>
+<path d="M422 2380h-20v130h650v-1040h100" />
+<path d="M1002 2450h50" />
+<path d="M1052 1850h1060" />
+<path d="M2112 1770h60" />
+<path d="M2112 1730h60" />
+<path d="M2112 1690h60" />
+<path d="M2112 1650h60" />
+<path d="M2112 1610h60" />
+<path d="M2112 1570h60" />
+<path d="M2112 1530h60" />
+<path d="M2112 1490h60" />
+<path d="M2112 1450h60" />
+<path d="M2112 1410h60" />
+<path d="M2112 1370h60" />
+<path d="M2112 1330h60" />
+<path d="M2112 1290h60" />
+<path d="M2112 1250h60" />
+<path d="M2112 1210h60" />
+<path d="M2112 1170h60" />
+<path d="M2112 1130h60" />
+<path d="M2112 1090h60" />
+<path d="M2112 1050h60" />
+<path d="M2110 1848h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1768h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1728h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1688h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1648h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1608h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1568h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1528h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1488h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1448h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1408h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1368h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1328h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1288h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1248h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1208h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1168h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1128h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1088h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2110 1048h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2752 100h-130v3400h140" />
+<path d="M2622 290h130" />
+<path d="M2622 490h130" />
+<path d="M2622 680h130" />
+<path d="M2622 870h110" />
+<path d="M402 2400h20" />
+<path d="M402 2420h20" />
+<path d="M400 2398h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M400 2418h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1052 1510h100" />
+<path d="M1050 2448h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1050 1848h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1050 1508h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2182 2450h-70v-1480h510" />
+<path d="M2622 1060h130" />
+<path d="M2622 1240h130" />
+<path d="M2622 1430h130" />
+<path d="M2622 1610h130" />
+<path d="M2622 1790h130" />
+<path d="M2622 1970h130" />
+<path d="M2622 2210h130" />
+<path d="M2622 2400h130" />
+<path d="M2622 2850h120" />
+<path d="M2622 3080h140" />
+<path d="M2620 288h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 488h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 678h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 868h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 968h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 1058h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 1238h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 1428h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 1608h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 1788h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 1968h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 2208h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 2398h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 2848h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M2620 3078h5v5h-5z" stroke="none" fill="#102235" />
+<path d="M1002 2430h1010v260h490v140h240" />
+<path d="M2012 2610h160" />
+<path d="M2010 2608h5v5h-5z" stroke="none" fill="#102235" />
+</g>
+</g>
+</svg>

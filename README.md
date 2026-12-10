@@ -1,84 +1,117 @@
 # RFSoC4x2 Based AWG
 
-A simple 9.8304 GSPS AWG implementation using the RFSoC 4x2 development board and the PYNQ framework.
+A 9.8304 GS/s arbitrary waveform generator and 2.4576 GS/s four-input digitizer on the RFSoC 4x2
+board, with a PYNQ overlay and a native desktop app.
 
-![](device.png)
+![RFSoC 4x2 board](docs/images/board.png)
 
 ## Overview
 
-- **Waveform generation**: 9.8304 GSPS DAC output with 14-bit resolution
-- **User-friendly interfaces**: Jupyter notebooks with example code
-- **Desktop app**: Rust app (`app/`) for the lab PC, talking to a FastAPI backend on the board
+- **Two DAC outputs** (DAC A, DAC B) at 9.8304 GS/s, 14 bit, aligned to each other by multi-tile
+  sync (DAC B - DAC A stays within a few picoseconds from sync to sync).
+- **Four ADC inputs** (A to D) at 2.4576 GS/s, 14 bit, recorded one at a time or all four at once.
+- **Python API** (`firmware/`): one driver per FPGA block, plus `DeviceCore`, which gives both
+  outputs the same load / arm / trigger / stop operations. Jupyter notebooks with examples.
+- **Desktop app** (`app/`, Rust): scope, spectrum, spectrogram and generator for the lab PC.
 
-## Documentation
+## Modes
 
-**[Documentation](https://rfsoc4x2-awg-docs.readthedocs.io/en/latest/)**
+### Playback (per DAC output)
 
-How the parts fit together, with every endpoint: [ARCHITECTURE.md](ARCHITECTURE.md).
+| Mode | Block | What it plays | Length |
+| --- | --- | --- | --- |
+| `loop` | on-chip memory | One waveform, repeated until stopped | up to 262,144 samples (26.7 µs) |
+| `sequence` | on-chip memory ([SEQUENCER.md](fpga/SEQUENCER.md)) | Equal-length blocks, each repeated 1 to 2³²-1 times, then stop, hold or loop. Sample-exact block boundaries. | up to 65,535 blocks in 262,144 samples |
+| `long` | PL DDR4 ([DDR4_PLAYER.md](fpga/DDR4_PLAYER.md)) | Long arbitrary waveforms streamed from the DDR4: full rate from 14/12/8-bit packed samples (one channel), or 2x-16x interpolated | 0.25 s at full rate, seconds interpolated |
+| `ramp` | serrodyne generator ([SERRODYNE_GENERATOR.md](fpga/SERRODYNE_GENERATOR.md)) | Up to four serrodyne lines computed in the FPGA, with a continuous (or stepped) linear frequency sweep. End: stop, hold, loop, or repeat (hold the final frequencies, then sweep again). | no memory limit |
 
-## Quick Start
+Every mode starts on a software trigger, the external trigger input (PMOD0 pin 0) or right away.
+Loading stops that channel first; outputs stay off until armed.
 
-Follow the [installation guide](https://rfsoc4x2-awg-docs.readthedocs.io/en/latest/installation/) to get started.
+### Capture (ADC)
 
-To install the firmware helpers into the active Python environment and deliver the example notebooks through PYNQ, run:
+| Mode | What it records ([ADC_CAPTURE.md](fpga/ADC_CAPTURE.md)) |
+| --- | --- |
+| One input | Up to 262,144 samples (107 µs) of ADC A, B, C or D |
+| All inputs | Up to 65,536 samples of each of the four inputs, sample-aligned |
+
+A capture starts on software, the external trigger, the start of DAC A or DAC B playback (the record
+then starts at a fixed delay after the first output sample), or the **analog trigger**: an edge or
+envelope threshold on the ADC signal itself. An extra delay of up to 28 s in 6.51 ns steps skips
+ahead after the trigger.
+
+## Desktop App
+
+The app runs on the lab PC and talks to a small HTTP/WebSocket backend on the board
+(`python -m backend`, port 8001). The board only captures and sends raw samples; the app computes
+spectra, averaging, max hold and the spectrogram itself.
+
+- **Scope**: live view or single capture of one input or all four; time trace, spectrum or
+  spectrogram; analog trigger settings.
+- **Generator**: test waveforms, waveform files, and the ramp generator, per output; arm, trigger,
+  stop. **Stop all** is always visible.
+- **Device**: bitstream and its capabilities, reference clock, multi-tile sync.
+- **Logs**: the board's log.
+
+Start the backend on the board and the app on the PC; details in [app/README.md](app/README.md):
 
 ```bash
-scripts/install.sh
+sudo scripts/install_backend_service.sh       # on the board, once: backend as a systemd service
+cd app && cargo run --release -- http://<rfsoc-board-ip>:8001
 ```
 
-Installed notebooks can import the overlay controller and signal helpers directly:
+The backend has no login: anyone who can reach port 8001 can drive the outputs. Keep the board on
+a trusted network.
+
+## Python API
+
+```bash
+scripts/install.sh            # firmware package + example notebooks via pynq get-notebooks
+```
 
 ```python
-from firmware import OverlayController
-from firmware.signals import sine, sawtooth
+from firmware.device import get_device
+from firmware.signals import sine
+
+dev = get_device()               # loads overlays/rfsocawg.bit once; the OLED shows the overlay version
+dev.sync_tiles()                 # multi-tile sync: DAC A and DAC B aligned
+dev.load_loop("dac2", sine(60e6, 9.8304e9, 16384, amplitude=16000))   # DAC A: 60 MHz
+dev.arm("dac2", trigger="immediate")
+x = dev.controller.adc.capture(adc="all", samples=65536)               # shape (4, 65536): A, B, C, D
+dev.stop_all()
 ```
 
-## Desktop App and Board Backend
+`dev.load_sequence`, `dev.load_long` and `dev.load_ramp` load the other modes; `dev.status()`
+shows what each output does. `firmware.OverlayController` gives direct access to every block.
 
-The board runs one process, `python -m device_server`: the gRPC device server plus the web
-backend (FastAPI, port 8001) that the desktop app talks to. The backend has no login: anyone
-who can reach port 8001 can drive the outputs. Install it as a systemd service on the board:
+More: [ARCHITECTURE.md](ARCHITECTURE.md) (layers, every API endpoint) and the
+[documentation](https://rfsoc4x2-awg-docs.readthedocs.io/en/latest/).
 
-```bash
-sudo scripts/install_backend_service.sh
-sudo systemctl status rfsoc-backend
-curl http://127.0.0.1:8001/device/info
-```
+## FPGA
 
-Then build and run the app on a computer with a screen; see [app/README.md](app/README.md):
+Vivado 2024.1, part `xczu48dr-ffvg1517-2-e`. The build scripts are in `fpga/`; optional blocks
+are switched on with `RFSOC_AWG_SEQ`, `RFSOC_AWG_ADC`, `RFSOC_AWG_DDR4`, `RFSOC_AWG_SRDG`. See
+[fpga/README.md](fpga/README.md). The bitstream in `overlays/` has all four.
 
-```bash
-cd app
-cargo run --release -- http://<rfsoc-board-ip>:8001
-```
+[![Block design](docs/images/blockdesign.png)](docs/images/blockdesign.svg)
 
-## Device Server
-
-The board can run as a network device for an experiment control system (h2pcontrol or any gRPC
-client): scripts load waveforms and arm the outputs, a timing master's TTL starts them, and the
-desktop app shows the state. See [device_server/README.md](device_server/README.md). The gRPC
-layer has not been run yet.
+The block design (Vivado; click for the zoomable SVG, rotated by 90 degrees).
 
 ## Repository Structure
 
 ```
 RFSoC4x2-AWG/
-├── app/                   # Desktop app (Rust)
-├── backend/               # FastAPI backend for the app
-├── device_server/         # gRPC device server
-├── hdl/                   # Hardware description language files
-├── firmware/              # Firmware-facing hardware helper modules
-├── overlays/              # FPGA bitstreams and hardware handoffs
-├── deploy/                # systemd service
-├── scripts/               # Utility and deployment scripts
-└── tests/                 # Test files
+├── app/                   # Desktop app (Rust, egui)
+├── backend/               # HTTP/WebSocket backend for the app (FastAPI)
+├── firmware/              # Python drivers, DeviceCore, notebooks
+├── fpga/                  # Vivado build scripts, RTL, block design, block docs
+├── hdl/                   # Testbenches and bit-exact Python models of the RTL
+├── overlays/              # Bitstream and hardware handoff
+├── deploy/                # systemd service for the backend
+├── scripts/               # Install scripts and board tests
+├── docs/images/           # Images for this README
+└── tests/                 # pytest: drivers against the RTL models, DeviceCore, backend
 ```
-
-## FPGA Build
-
-The FPGA build process is automated using Vivado TCL scripts located in the `scripts/` folder:
-
-![alt text](blockdesign.png)
 
 ## Contributing
 
