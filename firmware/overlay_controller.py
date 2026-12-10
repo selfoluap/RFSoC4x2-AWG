@@ -7,6 +7,8 @@ import xrfclk
 import xrfdc
 
 
+VERSION = "2.0.0"            # overlay controller version, printed and shown on the OLED on load
+
 LMK_FREQ_MHZ = 245.76
 LMX_FREQ_MHZ = 491.52
 RF_CLOCK_SOURCE_INTERNAL = "internal"
@@ -32,6 +34,17 @@ ADC_REF_TILE = 2
 # clock wizard (clocktree/clkwiz) AXI registers, PG065
 CLOCKWIZARD_RESET, CLOCKWIZARD_STATUS, CLOCKWIZARD_RESET_TOKEN = 0x0000, 0x0004, 0x000A
 MTS_TARGET_LATENCY_AUTO = -1
+
+
+def show_on_oled(line1, line2=""):
+    """Write two lines (16 characters each) to the board's OLED. Best effort: needs root and the
+    rfsoc4x2 package; does nothing if either is missing."""
+    try:
+        from rfsoc4x2 import oled
+
+        oled.oled_display().write(f"{line1[:16]:<16}\n{line2[:16]:<16}")
+    except Exception as error:                   # not root, not the board, no OLED driver
+        print(f"(OLED not updated: {error})")
 
 
 class DacPlayer:
@@ -119,7 +132,7 @@ class OverlayController(Overlay):
     """PYNQ overlay controller for the RFSoC4x2 AWG bitstream."""
 
     def __init__(self, bitfile=DEFAULT_BITFILE, download=True, **kwargs):
-        print("OverlayController: v1.0.0")
+        print(f"OverlayController: v{VERSION}")
         xrfclk.set_ref_clks(lmk_freq=LMK_FREQ_MHZ, lmx_freq=LMX_FREQ_MHZ)
         self.set_internal_rf_clks()
         time.sleep(0.1)
@@ -173,6 +186,8 @@ class OverlayController(Overlay):
 
         self.serrodyne = _attach_serrodyne(self)
 
+        show_on_oled("RFSoC AWG", f"Overlay v{VERSION}")
+
     def attach_ddr4(self, split=(0.5, 0.5)):
         """Re-divide the PL DDR4 between DAC0 and DAC2, e.g. ``(1.0, 0.0)`` for full rate."""
         from .ddr4_player import attach as _attach_ddr4_players
@@ -184,6 +199,7 @@ class OverlayController(Overlay):
 
     def info(self):
         return {
+            "overlay_controller_version": VERSION,
             "bitfile": self.bitfile_path,
             "clocks": {
                 "lmk_freq_mhz": LMK_FREQ_MHZ,
