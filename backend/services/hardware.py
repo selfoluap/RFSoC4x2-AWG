@@ -3,6 +3,7 @@ from typing import Optional
 
 import numpy as np
 
+from firmware.adc_capture import CaptureError
 from firmware.device import DeviceCore, device_is_loaded, get_device
 
 DAC_AMP = int(np.iinfo(np.int16).max)
@@ -18,7 +19,6 @@ class HardwareService:
 
     def __init__(self, device: Optional[DeviceCore] = None):
         self._device = device                 # tests pass one in; on the board it is created lazily
-        self.last_signal: Optional[np.ndarray] = None
         # one capture memory, shared by the live view and any other capture
         self._adc_lock = threading.Lock()
 
@@ -53,32 +53,11 @@ class HardwareService:
     def buf_len(self) -> int:
         return int(self.info()["dac0"]["bram_int16_samples"])
 
-    @property
-    def x_axis(self) -> np.ndarray:
-        return np.arange(self.buf_len, dtype=float) / self.dac_sr
-
-    # ------------------------------------------------------------------ bench test (loop mode)
+    # ------------------------------------------------------------------ test waveforms (loop mode)
     def load_dac(self, signal: np.ndarray, channel: str = "dac0") -> None:
-        """Load a looping test waveform; the output stays off until enabled."""
+        """Load a looping test waveform, clipped to int16; the output stays off until armed."""
         data = np.round(np.clip(np.asarray(signal, dtype=float), -DAC_AMP, DAC_AMP)).astype(np.int16)
         self.device.load_loop(channel, data)
-        self.last_signal = data
-
-    def set_dac_enabled(self, channel: str, enabled: bool) -> None:
-        if enabled:
-            self.device.arm(channel, trigger="immediate")
-        else:
-            self.device.stop(channel)
-
-    def dac_status(self, channel: str) -> dict:
-        status = next(o for o in self.device.status()["outputs"] if o["channel"] == channel)
-        return {
-            "enabled": status["state"] in ("running", "holding"),
-            "waveform_length": status["loaded_samples"],
-        }
-
-    def dacs_status(self) -> dict:
-        return {channel: self.dac_status(channel) for channel in DAC_CHANNELS}
 
     # ------------------------------------------------------------------ ADC
     @property
@@ -90,9 +69,41 @@ class HardwareService:
         """Capture now from ADC input "A".."D". Safe to call from several threads."""
         capture = self.adc
         if capture is None:
-            raise RuntimeError("this bitstream has no ADC capture (build with RFSOC_AWG_ADC=1)")
+            raise CaptureError("this bitstream has no ADC capture (build with RFSOC_AWG_ADC=1)")
         with self._adc_lock:
             return capture.capture(adc, samples)
+
+    def capture_adc_single(self, adc: str, samples: int, trigger: str = "software",
+                           delay_s: float = 0.0, timeout_s: float = 1.0, auto: bool = True,
+                           fire: bool = False):
+        """One capture on any trigger source; returns ``(samples, triggered)``.
+
+        ``trigger``: "software" (now), "external" (PMOD0 pin 0), "dac0" / "dac2" (start of that
+        output) or "analog". ``fire`` software-triggers the armed output named by a "dac0"/"dac2"
+        trigger right after the capture is armed, so the record starts with the playback.
+        Without a trigger within ``timeout_s``: ``auto`` captures anyway (triggered False),
+        otherwise the capture is disarmed and the CaptureError raised.
+        """
+        capture = self.adc
+        if capture is None:
+            raise CaptureError("this bitstream has no ADC capture (build with RFSOC_AWG_ADC=1)")
+        with self._adc_lock:
+            capture.arm(adc, samples, trigger=trigger, delay_s=delay_s)
+            try:
+                if trigger == "software":
+                    capture.trigger()
+                elif fire and trigger in DAC_CHANNELS:
+                    self.device.trigger(trigger)
+                try:
+                    return capture.read(timeout=timeout_s), True
+                except CaptureError:
+                    if not auto:
+                        raise
+                capture.trigger()
+                return capture.read(), False
+            except Exception:
+                capture.disarm()
+                raise
 
     @property
     def analog_trigger(self):
@@ -103,7 +114,7 @@ class HardwareService:
         """Capture on the analog trigger, or after ``auto_timeout`` without one."""
         capture = self.adc
         if capture is None:
-            raise RuntimeError("this bitstream has no ADC capture (build with RFSOC_AWG_ADC=1)")
+            raise CaptureError("this bitstream has no ADC capture (build with RFSOC_AWG_ADC=1)")
         with self._adc_lock:
             return capture.capture_triggered(adc, samples, trigger="analog", auto_timeout=auto_timeout)
 
